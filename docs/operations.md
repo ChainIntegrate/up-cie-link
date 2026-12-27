@@ -220,6 +220,13 @@ sudo -u up-cie-link -H nano monitor.env
 Valori: `PORT=3015`, `DB_PATH=/var/lib/up-cie-link/up-cie-link.db`, `BACKUP_DIR=/var/backups/up-cie-link`,
 `ATTESTER_ADDRESS=0x8F42E3A2a23DE54a8DFa94502f344Cb81062723a`, SMTP come sopra.
 
+Per sapere se il servizio OCSP del Ministero funziona e, se è fermo, se il certificato HTTPS è l'unico guasto (non
+manda mail e non usa dati di alcuna carta):
+
+```bash
+cd /var/www/up-cie-link/backend && sudo -u up-cie-link -H node src/monitor.js --ocsp
+```
+
 ### 2.6 Avvio del backend con PM2
 
 L'attestatore deve avere qualche LYXt (faucet testnet) per pagare il gas dei conii.

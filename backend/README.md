@@ -41,7 +41,7 @@ Running on LUKSO mainnet since 2026-10-27 (`../docs/operations.md`). Contents:
   (`CERT_REVOKED`, through the same serial queue). OCSP unreachable never invalidates: after 3 consecutive days it
   is reported once. Cleanup of expired statements, stale exception requests and old notifications.
 - `src/notify.js`: notifications go to an outbox table and are emailed by the server loop (retried on failure).
-- `src/monitor.js` (separate process, hourly): backend health, indexer progress, RPC and chain id, attester
+- `src/monitor.js` (separate process, hourly): backend health, the Ministry's OCSP service (e-mail when it stops and when it is back), indexer progress, RPC and chain id, attester
   (on-chain match and balance), backup age, CA certificate expiry, stuck emails, OCSP availability. Emails on
   change only (`[PROBLEM]`, `[OK]`), a `[REMINDER]` every 24 h while a problem lasts, a daily `[INFO]` summary.
 - `scripts/backup.js` (daily): online SQLite copy, integrity check, gzip, age encryption to a public key,
@@ -80,6 +80,7 @@ node src/server.js
 ```bash
 npm run monitor -- --test-email   # check SMTP settings
 npm run monitor -- --dry-run      # print findings and the daily summary, send nothing
+npm run monitor -- --ocsp         # is the OCSP service working, and if not, why (sends nothing)
 npm run monitor                   # one monitor run (schedule hourly)
 npm run backup                    # one encrypted backup (schedule daily)
 npm run backup:keygen -- key.txt  # on YOUR machine (npm ci --ignore-scripts first): writes the private key file, prints the public key
