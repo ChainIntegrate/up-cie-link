@@ -167,7 +167,7 @@ const T = {
     stateStillVisible: "Il bollino resta visibile sul profilo come traccia storica: per sapere se è valido conta solo lo stato mostrato qui.",
     factUp: "Profilo",
     factPrimary: "Profilo principale",
-    factVerifiedAt: "Verificata il",
+    factVerifiedAt: "Verificato il",
     factExpiresAt: "Scade il",
     yes: "sì",
     no: "no",
