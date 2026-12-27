@@ -1,7 +1,8 @@
-# Third-party code (UP Wallet for Android only)
+# Third-party code (phone apps connected through WalletConnect only)
 
 These files are the only third-party code of the site. They are loaded **only** when a person chooses
-"UP Wallet for Android" (or a UP Wallet session was kept in the browser), always with Subresource Integrity
+UP Wallet's or LUKSO's Universal Profiles phone app (or such a session was kept in the browser), never with
+ChainIntegrate Account or a computer extension, always with Subresource Integrity
 (`js/wc.js`). They are the same files, byte for byte, as in
 [Cross_Chain's `vendor/`](https://github.com/ChainIntegrate/Cross_Chain/tree/main/vendor), where the rebuild steps are.
 

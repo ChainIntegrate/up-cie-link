@@ -3,7 +3,7 @@
 Node.js service that links a Universal Profile to a CIE: statements, UP signature (ERC-1271), CIE signature
 verification, uniqueness, badge minting. Design: [`../docs/02-backend.md`](../docs/02-backend.md).
 
-Running on testnet since 2026-10-15 (`docs/operations.md`). Contents:
+Running on LUKSO mainnet since 2026-10-27 (`../docs/operations.md`). Contents:
 
 - `src/cie/`: CIE signature verification
   - `verify.js`: CAdES from CieSign (`verifyCieCades`) and raw PKCS#1 signature from the Android app (`verifyCieRaw`);
@@ -32,6 +32,9 @@ Running on testnet since 2026-10-15 (`docs/operations.md`). Contents:
   attester, UNIQ_PEPPER check value stored at the first start) and refuses CIE files until the checks pass.
 - `src/chain.js`: UpCieBadge reads and the attester's `attest` / `invalidate`, built and simulated here, signed by the
   signer, broadcast here.
+- `src/profiles.js`: search of a UP by its LSP3 name in LUKSO's public index (Envio), from the server.
+- `src/subject.js`, `src/subjectCie.js`: export and erasure of a person's data, asked by signing with the UP or, by hand,
+  with the CIE.
 - `src/indexer.js` (every minute): reads the contract events from `DEPLOY_BLOCK` (2 confirmations, bounded ranges)
   and applies renounce / revoke / reinstate to the local state; a mint not recorded locally is a problem.
 - `src/revocation.js` (daily): OCSP recheck of every valid link; a revoked certificate invalidates the badge
@@ -45,7 +48,7 @@ Running on testnet since 2026-10-15 (`docs/operations.md`). Contents:
   SHA-256 file, rotation (14 recent + 8 weekly), `last-backup.json` for the monitor. `scripts/restore.js` checks
   hash and integrity and never overwrites without `--force`.
 
-## API (so far)
+## API
 
 | Method | Path | |
 |---|---|---|
@@ -56,8 +59,10 @@ Running on testnet since 2026-10-15 (`docs/operations.md`). Contents:
 | GET | `/api/statements/:id/file` | the statement as a file to sign with CieSign (exact bytes) |
 | POST | `/api/statements/:id/up-signature` | `{signature}` (EIP-191 by a UP controller), within 5 minutes, single use |
 | POST | `/api/statements/:id/cie-cades` | CieSign `.p7m` as the raw body (only with `ALLOW_CADES_UPLOAD=true`) |
-| POST | `/api/statements/:id/cie-raw` | `{certificate, signature}` base64, from the Android app |
+| POST | `/api/statements/:id/cie-raw` | `{certificate, signature}` base64, for an app reading the card over NFC (disabled: `ALLOW_RAW_CHANNEL=false`) |
 | GET | `/api/badge/:up` | badge state read on-chain (`verified`, `verifiedPrimary`, status, dates), cached 10 s |
+| POST | `/api/profiles/search` | `{name}` → UPs with that name (name and address), 20 requests a minute |
+| POST | `/api/subject/challenge`, `/api/subject/request` | export or erase the data kept about the person: text to sign, then the signed request |
 | | `/api/admin/*` | owner only (`src/admin.js`): `POST challenge`, `POST login` (ERC-1271, session cookie), `GET session`, `GET status`, `GET exceptions`, `POST exceptions/:ticket/reject`, `GET badge/:up`, `POST tx` (calldata for the owner UP), `POST log`, `POST logout` |
 
 Statement statuses: `pending_up` → `pending_cie` → `verifying` → `queued` → `minting` → `done`, or `failed` with an
@@ -88,8 +93,8 @@ Deployment files are in [`../deploy`](../deploy): `ecosystem.config.cjs` (PM2, b
 
 Keep a copy of `UNIQ_PEPPER`, `CERT_REF_KEY`, `ATTESTER_PRIVATE_KEY` (on the server only in the signer's
 `/etc/up-cie-link/signer.env`) and the age private key outside the server:
-without them a backup cannot be used. Backups are on the same server for now; an external copy is required
-before real use.
+without them a backup cannot be used. Backups are on the same server for now; an external copy is
+deferred to a reasonable number of users (audit UCL-25).
 
 ## Tests
 

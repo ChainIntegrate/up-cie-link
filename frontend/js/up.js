@@ -78,6 +78,8 @@ const wrap = async (fn) => {
   } catch (e) {
     if (e instanceof WalletError) throw e;
     if (e?.code === 4001) throw new WalletError("WALLET_REJECTED");
+    // ChainIntegrate Account: renouncing and erasing the data need an administrator device
+    if (e?.code === 4100 && /admin_only/.test(e.message ?? "")) throw new WalletError("ADMIN_DEVICE_ONLY");
     throw new WalletError("WALLET_ERROR");
   }
 };

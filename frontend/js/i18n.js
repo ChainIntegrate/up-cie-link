@@ -1,5 +1,6 @@
 // Static texts, Italian and English. Every string is written here; none comes from outside.
-// Strings used with { html } may contain markup and must stay static.
+// Strings used with { html } may contain markup and must stay static. Elements with class "outside-app" are about other
+// programs (UP Wallet, WalletConnect, ...) and are left out inside the ChainIntegrate Account app.
 import { storage } from "./dom.js";
 
 const PRIVACY_DATE_IT = "27 dicembre 2026";
@@ -35,7 +36,7 @@ const T = {
     homeVerify: "Verifica un profilo",
     howTitle: "Come funziona",
     how: `<ol>
-      <li>Colleghi il profilo (con l'estensione UP Browser, l'app Universal Profiles o UP Wallet) e il profilo firma una dichiarazione che contiene il suo indirizzo.</li>
+      <li>Colleghi il profilo (con ChainIntegrate Account<span class="outside-app"> o un altro programma compatibile</span>) e il profilo firma una dichiarazione che contiene il suo indirizzo.</li>
       <li>Firmi la stessa dichiarazione con la CIE (CieSign, lettore e PIN); poi carichi qui il file firmato.</li>
       <li>Il servizio controlla firma, certificato e revoca della carta; se tutto è valido emette il bollino sul tuo profilo.</li>
     </ol>`,
@@ -48,7 +49,7 @@ const T = {
     needTitle: "Cosa ti serve",
     need: `<ul>
       <li>La CIE con il PIN e un lettore (NFC o USB) con <strong>CieSign</strong>.</li>
-      <li>Il tuo profilo nell'estensione <strong>UP Browser</strong>, nell'app <strong>Universal Profiles</strong> oppure in <strong>UP Wallet</strong>.</li>
+      <li>Il tuo profilo in <strong>ChainIntegrate Account</strong><span class="outside-app">, UP Browser, Universal Profiles o UP Wallet</span>.</li>
       <li>Circa 10 minuti: la dichiarazione vale 15 minuti.</li>
     </ul>
     <p><a href="/guida" data-link>Leggi la guida completa</a></p>`,
@@ -179,7 +180,8 @@ const T = {
     renewButton: "Rinnova",
     linkButton: "Collega questo profilo",
     renounceTitle: "Rinuncia al bollino",
-    renounceText: "Confermi con il profilo e il suo bollino viene invalidato. La registrazione ha un piccolo costo, a carico del profilo. Non si annulla: per riaverlo dovrai rifare il collegamento con la CIE.",
+    renounceText: "Confermi con il profilo e il suo bollino viene invalidato. Non si annulla: per riaverlo dovrai rifare il collegamento con la CIE.",
+    renounceCost: "La registrazione ha un piccolo costo, a carico del profilo.",
     renounceButton: "Rinuncia",
     renounceConfirm: "Confermi la rinuncia? Confermerai con il profilo.",
     renounceSent: "Rinuncia inviata. Lo stato si aggiorna appena è registrata.",
@@ -321,6 +323,7 @@ const T = {
       NOT_FOUND: "Dichiarazione non trovata.",
       PAYLOAD_TOO_LARGE: "Il file è troppo grande.",
       WALLET_REJECTED: "Operazione annullata.",
+      ADMIN_DEVICE_ONLY: "Questa operazione si conferma solo da un dispositivo amministratore dell'account. Riprova da quel dispositivo.",
       WC_REJECTED: "Collegamento rifiutato nell'app.",
       WC_FAILED: "Collegamento con l'app non riuscito. Riprova.",
       WC_LOAD_FAILED: "Non riesco a caricare il codice di collegamento. Ricarica la pagina e riprova.",
@@ -364,15 +367,18 @@ const T = {
       <ul>
         <li><strong>Servizio OCSP del Ministero dell'Interno</strong> (ocsp.cie.interno.gov.it): il nostro server chiede se il certificato della tua carta è revocato, alla verifica e poi ogni giorno. Riceve il numero di serie del certificato e l'IP del nostro server, non il tuo; poiché il Ministero sa a chi appartiene ogni certificato, può dedurre che la tua carta è collegata a questo servizio.</li>
         <li><strong>Punto di accesso al registro pubblico</strong> (gestito da ChainIntegrate): il nostro server lo usa per leggere lo stato dei bollini e registrarli. Vede gli indirizzi dei profili.</li>
-        <li><strong>L'app o l'estensione che scegli</strong> (estensione UP Browser di LUKSO, UP Wallet o ChainIntegrate Account): firma la dichiarazione e la rinuncia con il tuo profilo, sul tuo dispositivo.</li>
+        <li><strong>L'app o l'estensione che scegli</strong> (ChainIntegrate Account<span class="outside-app">, estensione UP Browser o app Universal Profiles di LUKSO, UP Wallet</span>): firma la dichiarazione e la rinuncia con il tuo profilo, sul tuo dispositivo. È un programma separato, con la propria informativa: <a href="https://account.chainintegrate.it/privacy.html" target="_blank" rel="noopener">quella di ChainIntegrate Account</a>.</li>
         <li><strong>Indice pubblico dei profili di LUKSO</strong> (Envio), solo se nella pagina Verifica cerchi un profilo per nome: la ricerca la fa il nostro server. L'indice riceve il nome cercato e l'IP del nostro server, non il tuo. Il nome resta al massimo un minuto nella memoria del server e non viene salvato.</li>
         <li><strong>Aruba S.p.A.</strong> (Italia), fornitore che tratta i dati per nostro conto: il server su cui gira il servizio (database, registri, copie di sicurezza cifrate), l'invio delle e-mail di avviso a ChainIntegrate e la casella e-mail di ChainIntegrate.</li>
-        <li><strong>WalletConnect (Reown, Inc.)</strong>, solo se colleghi un'app sul telefono (UP Wallet o l'app Universal Profiles di LUKSO): le richieste tra questa pagina e l'app passano dai suoi server (relay). Vede l'indirizzo del profilo, la rete, l'IP e i dati tecnici della sessione; il contenuto delle richieste (testo da firmare, registrazioni) è cifrato tra la pagina e l'app. Nessuna statistica d'uso viene inviata a Reown. Reown ha sede negli Stati Uniti: questi dati possono essere trattati fuori dall'Unione Europea. Secondo la sua <a href="https://reown.com/privacy-policy" target="_blank" rel="noopener">informativa</a>, i trasferimenti fuori dallo Spazio economico europeo avvengono con i meccanismi di trasferimento previsti dalla legge. Se non vuoi, usa un'estensione sul computer.</li>
         <li><strong>Chiunque legga il registro pubblico</strong>: vede il bollino dei profili. Se sposti il profilo principale, le due operazioni avvengono a breve distanza e possono far capire che i due profili sono della stessa persona.</li>
         <li><strong>Avvisi a ChainIntegrate</strong>: per i problemi del servizio e gli eventi importanti (per esempio una richiesta di eccezione) riceviamo una e-mail con l'indirizzo del profilo, mai dati della carta.</li>
       </ul>
+      <div class="outside-app">
+        <p><strong>Solo se usi UP Wallet o Universal Profiles sul telefono.</strong> Il collegamento tra questa pagina e quelle app passa dai server di WalletConnect (Reown, Inc.). Se usi ChainIntegrate Account o un'estensione sul computer che si collega direttamente alla pagina, Reown non riceve nulla.</p>
+        <p>Reown vede l'indirizzo del profilo, la rete, l'IP e i dati tecnici della sessione. Il contenuto delle richieste è cifrato tra la pagina e l'app, e non le inviamo statistiche d'uso. Ha sede negli Stati Uniti: questi dati possono essere trattati fuori dall'Unione Europea. Secondo la sua <a href="https://reown.com/privacy-policy" target="_blank" rel="noopener">informativa</a>, i trasferimenti fuori dallo Spazio economico europeo avvengono con i meccanismi previsti dalla legge.</p>
+      </div>
       <h2>6 · Cosa resta nel tuo browser</h2>
-      <p>La lingua e il tema scelti, il numero della dichiarazione in corso (solo per la sessione) e, se colleghi un'app sul telefono, i dati del collegamento WalletConnect, fino a quando premi "Disconnetti". Nient'altro.</p>
+      <p>La lingua e il tema scelti e il numero della dichiarazione in corso, al massimo fino alla sua scadenza (15 minuti), o finché la pagina resta aperta.<span class="outside-app"> Solo se colleghi UP Wallet o Universal Profiles sul telefono, anche i dati di quel collegamento, fino a quando premi "Disconnetti".</span> Nient'altro.</p>
       <h2>7 · I tuoi diritti</h2>
       <p>Secondo il Regolamento UE 2016/679 (GDPR) puoi chiedere l'accesso ai dati che ti riguardano e riceverli in un formato leggibile da una macchina (portabilità), o la loro cancellazione, dalla pagina "Il mio bollino" ("Scarica i miei dati" dà un file JSON), firmando la richiesta con il profilo: solo chi lo controlla può farlo. Se il profilo non ha più un bollino valido, la richiesta riguarda solo quel profilo. Rettifica e limitazione del trattamento, e le richieste di chi non ha più un profilo con un bollino valido, si fanno scrivendo ai contatti del punto 2: ti chiederemo una firma del profilo o, per i dati di tutti i tuoi profili, una firma con la CIE, per essere certi che la richiesta venga da te. Puoi revocare il consenso in qualsiasi momento. La cancellazione invalida i bollini e cancella anche l'impronta del codice fiscale: dopo potresti collegare di nuovo la CIE come se fosse la prima volta. Puoi anche rinunciare al bollino da solo, dalla pagina "Il mio bollino". Puoi presentare reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">garanteprivacy.it</a>). Quello che sta nel registro pubblico (il bollino e la sua storia) non può essere cancellato da nessuno.</p>
       <h2>8 · Minori e modifiche</h2>
@@ -380,78 +386,103 @@ const T = {
 
     // guide
     guideTitle: "Guida",
-    guideSubtitle: "Come collegare il profilo alla CIE, verificare un bollino e gestire il tuo.",
+    guideSubtitle: "Come verificare la tua identità con ChainIntegrate Account e la Carta d'Identità Elettronica.",
+    // until the app with this function is published: then remove guideSoon
+    guideSoon: "La verifica dall'app ChainIntegrate Account è in arrivo e non è ancora disponibile. Questa guida spiega come funzionerà.",
     guide: `
-      <h2>1 · Cosa ti serve</h2>
+      <h2>1 · In breve</h2>
+      <p>Con l'app <strong>ChainIntegrate Account</strong> colleghi il tuo account alla tua Carta d'Identità Elettronica (CIE). Firmi una breve dichiarazione due volte: con l'account e con la carta. Se le due firme sono valide, l'account riceve un <strong>bollino</strong>. Fai tutto dal telefono, in circa 10 minuti, ed è gratuito.</p>
+      <p>Il bollino è pubblico e dice che dietro l'account c'è una persona con una CIE valida. Non contiene nome, codice fiscale o dati della carta. In queste pagine l'account è chiamato anche "profilo".</p>
+
+      <h2>2 · Cosa ti serve</h2>
       <ul>
-        <li>La <strong>CIE</strong> con il suo PIN e un lettore (NFC o USB).</li>
-        <li><strong>CieSign</strong>, il programma per firmare file con la CIE, sul computer.</li>
-        <li>Il tuo <strong>profilo</strong>, in uno di questi programmi:
-          <ul>
-            <li>sul telefono, l'app <strong>Universal Profiles</strong>, per iPhone e Android (<a href="https://apps.apple.com/app/id6702018631" target="_blank" rel="noopener">App Store</a>, <a href="https://play.google.com/store/apps/details?id=io.universaleverything.universalprofiles" target="_blank" rel="noopener">Play Store</a>): dalla pagina Collega del telefono la apri con un tocco. Se il tuo profilo è nell'estensione, puoi esportarlo nell'app;</li>
-            <li>l'estensione <strong>UP Browser</strong>, sul computer (<a href="https://chromewebstore.google.com/detail/universal-profiles/abpickdkkbnbcoepogfhkhennhfhehfn" target="_blank" rel="noopener">Chrome Web Store</a>);</li>
-            <li>in alternativa <strong>UP Wallet</strong>, di ChainIntegrate, con l'<a href="https://github.com/ChainIntegrate/up-wallet-android/releases" target="_blank" rel="noopener">app per Android</a> o l'<a href="https://github.com/ChainIntegrate/up-wallet-extension/releases" target="_blank" rel="noopener">estensione per il computer</a>. L'app si apre con un tocco dal telefono, o inquadrando un QR dal computer; l'estensione si apre su questa pagina con "Collega il sito della scheda attiva". Per installare l'app e autorizzare la chiave sul tuo profilo segui la <a href="https://crosschain-lukso.chainintegrate.it/up-crosschain-guide.html" target="_blank" rel="noopener">guida di UP Wallet</a>, sezione "Strumenti": serve una chiave di amministrazione del profilo usabile da un computer. Le istruzioni per l'estensione sono nella sua pagina su GitHub. Prima leggi le condizioni nelle <a href="/note-legali" data-link>note legali</a>.</li>
-          </ul>
-        </li>
-        <li>Circa 10 minuti. Il collegamento è gratuito.</li>
+        <li>La tua <strong>CIE</strong> e il suo PIN.</li>
+        <li>Un telefono Android con NFC e un blocco schermo (impronta, volto o PIN).</li>
+        <li>Un <strong>account ChainIntegrate</strong>. Oggi si crea dal computer, con l'<a href="https://chromewebstore.google.com/detail/djmmccacningahefoaepjgefdojohmbj" target="_blank" rel="noopener">estensione ChainIntegrate Account</a> e un codice d'invito. I passi sono nella <a href="https://account.chainintegrate.it/guida.html" target="_blank" rel="noopener">guida dell'account</a>.</li>
+        <li>L'app <strong>ChainIntegrate Account</strong> per Android, collegata al tuo account. L'app è in test chiuso su Google Play:
+          <ol>
+            <li>scrivi a <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a> l'indirizzo Google che usi sul telefono, per entrare nell'elenco dei tester;</li>
+            <li>con quell'indirizzo, <a href="https://play.google.com/apps/testing/it.chainintegrate.account" target="_blank" rel="noopener">aderisci al test</a>;</li>
+            <li><a href="https://play.google.com/store/apps/details?id=it.chainintegrate.account" target="_blank" rel="noopener">installa l'app da Google Play</a>.</li>
+          </ol></li>
+        <li>L'app <strong>CieSign</strong>, che firma i file con la carta.</li>
+      </ul>
+      <p>La verifica riguarda una persona, quindi vale solo per gli <strong>account personali</strong>, non per quelli aziendali. La attiva ChainIntegrate: se nell'app non la vedi, scrivi a <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a>.</p>
+
+      <h2>3 · Verificare la tua identità, passo per passo</h2>
+      <ol>
+        <li><strong>Apri la verifica</strong>: nell'app vai nella pagina "Account" e, nel riquadro "Identità", premi "Verifica la tua identità".</li>
+        <li><strong>Collega l'account</strong>: premi "ChainIntegrate Account" e conferma.</li>
+        <li><strong>Scegli la modalità</strong>: la prima volta è "Primo collegamento". Le altre due sono spiegate al punto 6.</li>
+        <li><strong>Dai il consenso</strong>: leggi l'informativa sulla privacy, poi premi "Prepara la dichiarazione".</li>
+        <li><strong>Firma con l'account</strong>: premi "Firma con il profilo" e conferma con il blocco del telefono. Hai 5 minuti.</li>
+        <li><strong>Firma con la carta</strong>: premi "Scarica la dichiarazione" e apri il file in CieSign, senza modificarlo. Scegli il formato <strong>CAdES (.p7m)</strong>, appoggia la carta al telefono e inserisci il PIN.</li>
+        <li><strong>Invia il file firmato</strong>: torna in ChainIntegrate Account, scegli il file <strong>.p7m</strong> e premi "Invia il file firmato".</li>
+        <li><strong>Attendi l'esito</strong>: il servizio controlla le firme e la carta, poi emette il bollino. Di solito serve meno di un minuto.</li>
+      </ol>
+      <p>La dichiarazione vale 15 minuti da quando la prepari. Se il tempo scade, ricomincia con una nuova.</p>
+
+      <h2>4 · Quanto dura e quando non vale più</h2>
+      <ul>
+        <li><strong>Scadenza</strong>: il bollino scade il primo giorno del mese in cui scade la carta. Con la nuova carta ripeti la verifica sullo stesso account, sempre con "Primo collegamento".</li>
+        <li><strong>Carta persa o rubata</strong>: quando la denunci, il suo certificato viene revocato. Il servizio lo controlla ogni giorno e invalida il bollino.</li>
+        <li><strong>Per tua scelta</strong>: puoi rinunciare al bollino o cancellare i tuoi dati quando vuoi.</li>
+        <li><strong>Per abuso</strong>: ChainIntegrate può revocare un bollino. In quel caso non si può rinnovare.</li>
+      </ul>
+      <p>Un bollino che non vale più resta visibile come traccia storica. Per sapere se è valido conta lo stato mostrato nella pagina <a href="/verifica" data-link>Verifica</a>.</p>
+
+      <h2>5 · Gestire il bollino e i tuoi dati</h2>
+      <p>Nell'app, pagina "Account", premi "Gestisci la verifica". Si apre <a href="/il-mio-bollino" data-link>Il mio bollino</a>, dove puoi:</p>
+      <ul>
+        <li><strong>scaricare i tuoi dati</strong>: una copia di quello che conserviamo su di te;</li>
+        <li><strong>cancellare i tuoi dati</strong>: invalida anche i bollini ancora validi collegati alla tua CIE;</li>
+        <li><strong>rinunciare al bollino</strong>: non si annulla. Per riaverlo ripeti la verifica con la carta.</li>
+      </ul>
+      <p>Rinuncia e cancellazione si confermano da un dispositivo <strong>amministratore</strong> dell'account. Se il bollino di questo account non è più valido, copia e cancellazione riguardano solo questo account e non gli altri collegati alla tua CIE.</p>
+
+      <h2>6 · Se hai più di un account</h2>
+      <p>Ogni CIE ha <strong>un solo profilo principale</strong>. Per usarne un altro hai due strade:</p>
+      <ul>
+        <li><strong>Sposta il profilo principale</strong>: il nuovo account diventa il principale e il bollino del vecchio viene invalidato. Si può fare una volta ogni 30 giorni. È anche la strada da seguire se hai perso l'accesso al vecchio account.</li>
+        <li><strong>Profilo aggiuntivo</strong>: aggiungi un account e tieni il principale, che deve avere un bollino valido. Al primo tentativo ricevi un codice: mandalo a <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a>. Quando ChainIntegrate lo approva, ripeti la verifica con la stessa modalità. Nel registro pubblico i due account non risultano collegati tra loro.</li>
       </ul>
 
-      <h2>2 · Collegare il profilo, passo per passo</h2>
-      <ol>
-        <li><strong>Profilo</strong>: nella pagina <a href="/collega" data-link>Collega</a> scegli l'app o l'estensione e collega il profilo. Dal telefono la prima scelta è l'app Universal Profiles; dal computer l'estensione.</li>
-        <li><strong>Modalità</strong>: "Primo collegamento" se la CIE non è ancora collegata a nessun profilo (vale anche per rinnovare il bollino dello stesso profilo); le altre due modalità sono spiegate al punto 5.</li>
-        <li><strong>Consenso</strong>: leggi l'informativa e dai il consenso; il servizio prepara la dichiarazione, un breve testo con l'indirizzo del profilo.</li>
-        <li><strong>Firma profilo</strong>: controlla che l'indirizzo sia il tuo e firma con il profilo. Hai 5 minuti.</li>
-        <li><strong>Firma CIE</strong>: scarica il file della dichiarazione senza aprirlo né modificarlo; in CieSign scegli <em>Firma</em>, il file e il formato <strong>CAdES (.p7m)</strong>, appoggia la CIE e inserisci il PIN; poi carica qui il file <strong>.p7m</strong>. La dichiarazione vale 15 minuti dalla sua creazione.</li>
-        <li><strong>Esito</strong>: il servizio controlla la firma, il certificato della carta e la sua revoca, poi emette il bollino. Di solito serve meno di un minuto; alla fine trovi il link alla registrazione e al bollino.</li>
-      </ol>
-      <p>Se il tempo scade, ricomincia: serve una nuova dichiarazione.</p>
-
-      <h2>3 · Verificare un profilo</h2>
-      <p>Nella pagina <a href="/verifica" data-link>Verifica</a> chiunque può inserire il nome o l'indirizzo di un profilo e leggere dal registro pubblico lo stato del suo bollino, senza collegare nulla. I nomi non sono unici: cercando per nome scegli il profilo da un elenco e controlli l'indirizzo. Puoi anche condividere il link diretto alla verifica del tuo profilo.</p>
+      <h2>7 · Controllare il bollino di un'altra persona</h2>
+      <p>Nella pagina <a href="/verifica" data-link>Verifica</a> chiunque può cercare un profilo per nome o indirizzo, senza accedere. I nomi non sono unici: scegli il profilo dall'elenco e controlla che l'indirizzo sia quello giusto. Lo stato può essere:</p>
       <ul>
-        <li><strong>Valido</strong>: il profilo ha un bollino in corso di validità. Vedi la data di verifica, la scadenza e se è il profilo principale della persona.</li>
-        <li><strong>Scaduto</strong>: è passata la data di scadenza. Si rinnova con una carta valida.</li>
-        <li><strong>Invalidato</strong>: il titolare ha rinunciato, ha spostato il profilo principale, ha cancellato i suoi dati, oppure il certificato della carta è stato revocato.</li>
-        <li><strong>Revocato</strong>: revocato da ChainIntegrate; non si può rinnovare.</li>
+        <li><strong>Valido</strong>: vedi la data di verifica, la scadenza e se è il profilo principale della persona.</li>
+        <li><strong>Scaduto</strong>: la data di scadenza è passata.</li>
+        <li><strong>Invalidato</strong>: per rinuncia, cancellazione dei dati, passaggio a un altro profilo o certificato della carta revocato.</li>
+        <li><strong>Revocato</strong>: revocato da ChainIntegrate.</li>
         <li><strong>Nessun bollino</strong>: il profilo non l'ha mai ricevuto.</li>
       </ul>
-      <p>Il bollino resta visibile sul profilo anche quando non è più valido, come traccia storica: per sapere se è valido conta solo lo stato mostrato dalla pagina Verifica.</p>
 
-      <h2>4 · Il mio bollino</h2>
-      <p>Nella pagina <a href="/il-mio-bollino" data-link>Il mio bollino</a> colleghi il profilo e puoi:</p>
+      <h2>8 · Domande frequenti</h2>
       <ul>
-        <li><strong>rinnovarlo</strong>: quando hai una nuova carta, rifai il collegamento con lo stesso profilo e la nuova CIE. Con la stessa carta non serve: il bollino dura già fino alla sua scadenza;</li>
-        <li><strong>rinunciarvi</strong>: confermi con il profilo e il bollino viene invalidato. La registrazione ha un piccolo costo, a carico del profilo. Non si annulla: per riaverlo rifai il collegamento con la CIE;</li>
-        <li><strong>scaricare o cancellare i tuoi dati</strong>: firmi la richiesta con il profilo, senza costi. Se il bollino del profilo è valido, la richiesta riguarda tutti i profili collegati alla tua CIE; altrimenti solo quel profilo. La cancellazione invalida i bollini ancora validi.</li>
+        <li><strong>Gli altri vedono chi sono?</strong> Il bollino non mostra nome, codice fiscale o dati della carta. Chi sa già che l'account è tuo, però, viene a sapere che hai una CIE verificata.</li>
+        <li><strong>Perché la scadenza è il primo del mese?</strong> Così nel registro pubblico non c'è la data esatta della carta, che aiuterebbe a riconoscerti.</li>
+        <li><strong>La mia carta scade questo mese.</strong> Il bollino scadrebbe subito, quindi non viene emesso. Fai la verifica con la nuova carta.</li>
+        <li><strong>ChainIntegrate vede il PIN della carta?</strong> No. Lo inserisci solo in CieSign.</li>
+        <li><strong>È un documento d'identità?</strong> No, e non è un servizio pubblico: vedi le <a href="/note-legali" data-link>note legali</a>.</li>
       </ul>
 
-      <h2>5 · Più di un profilo</h2>
-      <p>Ogni CIE ha <strong>un solo profilo principale</strong>. Se vuoi usarne un altro hai due strade:</p>
+      <h2>9 · Problemi comuni</h2>
       <ul>
-        <li><strong>Sposta il profilo principale</strong>: colleghi il nuovo profilo con questa modalità; il bollino del vecchio viene invalidato. Si può fare una volta ogni 30 giorni.</li>
-        <li><strong>Profilo aggiuntivo</strong>: per un profilo in più, oltre al principale (che deve avere un bollino valido). Al primo tentativo ricevi un codice: mandalo a <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a>, così possiamo avvisarti quando l'eccezione è approvata. Dopo l'approvazione rifai il collegamento con la modalità "Profilo aggiuntivo". Nel registro pubblico i due profili non risultano collegati tra loro.</li>
-      </ul>
-
-      <h2>6 · Domande frequenti</h2>
-      <ul>
-        <li><strong>Cosa vede chi guarda il mio profilo?</strong> Che ha un bollino "CIE verificata", con la data di verifica, la scadenza e se è il profilo principale. Mai nome, codice fiscale o dati della carta.</li>
-        <li><strong>Perché la scadenza è il primo del mese?</strong> Il bollino scade il primo giorno del mese in cui scade la carta: così nel registro pubblico non c'è la data esatta, che aiuterebbe a riconoscere la persona.</li>
-        <li><strong>La mia carta scade questo mese.</strong> Il bollino scadrebbe subito, quindi il servizio non lo emette: usa la nuova carta quando l'avrai.</li>
-        <li><strong>Ho perso la carta o me l'hanno rubata.</strong> Quando la denunci, il suo certificato viene revocato; il servizio lo controlla ogni giorno e invalida il bollino. Con la nuova carta rifai il collegamento.</li>
-        <li><strong>Ho perso l'accesso al profilo.</strong> Collega un nuovo profilo con "Sposta il profilo principale": il bollino del vecchio viene invalidato. Per i dati scrivici: ti chiederemo una firma con la CIE.</li>
-        <li><strong>Quanto costa?</strong> Il collegamento è gratuito: l'emissione del bollino la paga il servizio. Solo la rinuncia ha un piccolo costo, a carico del tuo profilo.</li>
-        <li><strong>È un documento d'identità?</strong> No. Il bollino dice solo che chi controllava il profilo ha firmato anche con una CIE valida. Non è un servizio pubblico: vedi le <a href="/note-legali" data-link>note legali</a>.</li>
-      </ul>
-
-      <h2>7 · Problemi comuni</h2>
-      <ul>
-        <li><strong>"La firma del profilo non è valida"</strong>: la chiave che hai usato non ha il permesso di firmare per il profilo. Aggiungilo dalle impostazioni del profilo, o accedi con un'altra chiave.</li>
-        <li><strong>Il file firmato non viene accettato</strong>: carica il <strong>.p7m</strong> creato da CieSign in formato CAdES, firmato sulla dichiarazione scaricata senza modifiche.</li>
-        <li><strong>L'app sul telefono è su un'altra rete</strong>: nell'app scegli la rete "LUKSO" e riprova.</li>
+        <li><strong>Il file firmato non viene accettato</strong>: deve essere il <strong>.p7m</strong> creato da CieSign in formato CAdES, a partire dal file scaricato e non modificato.</li>
+        <li><strong>Il tempo è scaduto</strong>: ricomincia. Tieni pronti carta e PIN prima di preparare la dichiarazione.</li>
         <li><strong>"Troppe verifiche in corso" o "numero massimo di bollini"</strong>: il servizio ha dei limiti per proteggersi dagli abusi. Riprova dopo il tempo indicato.</li>
         <li>Per tutto il resto: <a href="https://t.me/Simone_1977_2" target="_blank" rel="noopener">Telegram</a> o <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a>.</li>
-      </ul>`,
+      </ul>
+      <div class="outside-app">
+      <h2>10 · Altri programmi per accedere</h2>
+      <p>Se hai già un profilo in uno di questi programmi, puoi usarlo dalla pagina <a href="/collega" data-link>Collega</a>. I passi sono gli stessi. La carta si firma con CieSign, sul telefono o sul computer con un lettore.</p>
+      <ul>
+        <li><strong>Universal Profiles</strong>, app per iPhone e Android (<a href="https://apps.apple.com/app/id6702018631" target="_blank" rel="noopener">App Store</a>, <a href="https://play.google.com/store/apps/details?id=io.universaleverything.universalprofiles" target="_blank" rel="noopener">Play Store</a>): dal telefono si apre con un tocco.</li>
+        <li><strong>UP Browser</strong>, estensione per il computer (<a href="https://chromewebstore.google.com/detail/universal-profiles/abpickdkkbnbcoepogfhkhennhfhehfn" target="_blank" rel="noopener">Chrome Web Store</a>).</li>
+        <li><strong>UP Wallet</strong>, di ChainIntegrate, con l'<a href="https://github.com/ChainIntegrate/up-wallet-android/releases" target="_blank" rel="noopener">app per Android</a> o l'<a href="https://github.com/ChainIntegrate/up-wallet-extension/releases" target="_blank" rel="noopener">estensione per il computer</a>. L'app si apre con un tocco dal telefono, o inquadrando un QR dal computer; l'estensione si apre su questa pagina con "Collega il sito della scheda attiva". Per installare l'app e autorizzare la chiave sul tuo profilo segui la <a href="https://crosschain-lukso.chainintegrate.it/up-crosschain-guide.html" target="_blank" rel="noopener">guida di UP Wallet</a>, sezione "Strumenti": serve una chiave di amministrazione del profilo usabile da un computer. Le istruzioni per l'estensione sono nella sua pagina su GitHub. Prima leggi le condizioni nelle <a href="/note-legali" data-link>note legali</a>.</li>
+      </ul>
+      <p>Con questi programmi la rinuncia al bollino ha un piccolo costo, a carico del profilo. Se compare "La firma del profilo non è valida", la chiave usata non ha il permesso di firmare per il profilo: aggiungilo dalle impostazioni o accedi con un'altra chiave. Se l'app è su un'altra rete, scegli la rete "LUKSO".</p>
+      </div>`,
 
     // legal
     legalTitle: "Note legali",
@@ -467,10 +498,12 @@ const T = {
       <h2>Servizio sperimentale</h2>
       <p>Il servizio è in prova e viene fornito così com'è, senza garanzie. ChainIntegrate può revocare un bollino in caso di abuso. Il codice è pubblico con licenza Apache-2.0.</p>
       <h2>App ed estensioni per accedere</h2>
-      <p>L'app o l'estensione con cui colleghi il profilo è un programma separato da questo servizio, con le proprie condizioni. L'estensione UP Browser e l'app Universal Profiles sono di LUKSO.</p>
-      <p>UP Wallet è un progetto open source di ChainIntegrate, sperimentale e fornito senza garanzie. La sua chiave può spostare il denaro e i beni digitali del profilo, nei limiti dei permessi che le dai: usalo solo se sai come funzionano, e con piccoli importi. Oggi l'app e l'estensione si scaricano dalle pagine del progetto su GitHub; in futuro potrebbero essere distribuite anche dagli store.</p>
-      <h2>Componenti di terzi</h2>
-      <p>Solo per il collegamento con un'app sul telefono, la pagina carica due componenti di terzi, non modificati: il client WalletConnect di Reown, Inc., con la <a href="/vendor/WALLETCONNECT-LICENSE.md" target="_blank" rel="noopener">WalletConnect Community License</a> (Portions © 2025 Reown, Inc. All Rights Reserved), e qrcode-generator di Kazuhiko Arase (licenza MIT). Elenco completo dei pacchetti inclusi e delle loro licenze: <a href="https://github.com/ChainIntegrate/up-cie-link/tree/main/frontend/vendor" target="_blank" rel="noopener">frontend/vendor</a>.</p>`,
+      <p>L'app o l'estensione con cui colleghi il profilo è un programma separato da questo servizio, con le proprie condizioni. <span class="outside-app">L'estensione UP Browser e l'app Universal Profiles sono di LUKSO.</span></p>
+      <p class="outside-app">UP Wallet è un progetto open source di ChainIntegrate, sperimentale e fornito senza garanzie. La sua chiave può spostare il denaro e i beni digitali del profilo, nei limiti dei permessi che le dai: usalo solo se sai come funzionano, e con piccoli importi. Oggi l'app e l'estensione si scaricano dalle pagine del progetto su GitHub; in futuro potrebbero essere distribuite anche dagli store.</p>
+      <div class="outside-app">
+        <h2>Componenti di terzi</h2>
+        <p>Solo per il collegamento con un'app sul telefono, la pagina carica due componenti di terzi, non modificati: il client WalletConnect di Reown, Inc., con la <a href="/vendor/WALLETCONNECT-LICENSE.md" target="_blank" rel="noopener">WalletConnect Community License</a> (Portions © 2025 Reown, Inc. All Rights Reserved), e qrcode-generator di Kazuhiko Arase (licenza MIT). Elenco completo dei pacchetti inclusi e delle loro licenze: <a href="https://github.com/ChainIntegrate/up-cie-link/tree/main/frontend/vendor" target="_blank" rel="noopener">frontend/vendor</a>.</p>
+      </div>`,
 
     // technical details, for the LUKSO community: the only page that uses the technical words
     techTitle: "Dettagli tecnici",
@@ -529,7 +562,7 @@ const T = {
     homeVerify: "Verify a profile",
     howTitle: "How it works",
     how: `<ol>
-      <li>You connect your profile (with the UP Browser extension, the Universal Profiles app or UP Wallet), and the profile signs a statement containing its address.</li>
+      <li>You connect your profile (with ChainIntegrate Account<span class="outside-app"> or another compatible program</span>), and the profile signs a statement containing its address.</li>
       <li>You sign the same statement with your CIE (CieSign, card reader and PIN), then upload the signed file here.</li>
       <li>The service checks the signature, the certificate and its revocation; if everything is valid it issues the badge to your profile.</li>
     </ol>`,
@@ -542,7 +575,7 @@ const T = {
     needTitle: "What you need",
     need: `<ul>
       <li>Your CIE with its PIN and a reader (NFC or USB) with <strong>CieSign</strong>.</li>
-      <li>Your profile in the <strong>UP Browser</strong> extension, in the <strong>Universal Profiles</strong> app or in <strong>UP Wallet</strong>.</li>
+      <li>Your profile in <strong>ChainIntegrate Account</strong><span class="outside-app">, UP Browser, Universal Profiles or UP Wallet</span>.</li>
       <li>About 10 minutes: the statement is valid for 15 minutes.</li>
     </ul>
     <p><a href="/guida" data-link>Read the full guide</a></p>`,
@@ -670,7 +703,8 @@ const T = {
     renewButton: "Renew",
     linkButton: "Link this profile",
     renounceTitle: "Renounce the badge",
-    renounceText: "You confirm with your profile and its badge is invalidated. Recording this has a small cost, paid by the profile. It cannot be undone: to get it back you will have to link your CIE again.",
+    renounceText: "You confirm with your profile and its badge is invalidated. It cannot be undone: to get it back you will have to link your CIE again.",
+    renounceCost: "Recording this has a small cost, paid by the profile.",
     renounceButton: "Renounce",
     renounceConfirm: "Do you confirm? You will confirm with your profile.",
     renounceSent: "Renunciation sent. The status updates as soon as it is recorded.",
@@ -809,6 +843,7 @@ const T = {
       NOT_FOUND: "Statement not found.",
       PAYLOAD_TOO_LARGE: "The file is too large.",
       WALLET_REJECTED: "Cancelled.",
+      ADMIN_DEVICE_ONLY: "This can be confirmed only from an administrator device of the account. Try again from that device.",
       WC_REJECTED: "Connection refused in the app.",
       WC_FAILED: "Connecting the app failed. Try again.",
       WC_LOAD_FAILED: "The connection code cannot be loaded. Reload the page and try again.",
@@ -851,93 +886,120 @@ const T = {
       <ul>
         <li><strong>OCSP service of the Italian Ministry of the Interior</strong> (ocsp.cie.interno.gov.it): our server asks whether your card's certificate is revoked, at the check and then daily. It receives the certificate's serial number and our server's IP, not yours; since the Ministry knows whom each certificate belongs to, it can infer that your card is linked to this service.</li>
         <li><strong>Access point to the public register</strong> (run by ChainIntegrate): our server uses it to read the badges and to record them. It sees the profile addresses.</li>
-        <li><strong>The app or extension you choose</strong> (LUKSO's UP Browser extension, UP Wallet or ChainIntegrate Account): signs the statement and the renunciation with your profile, on your device.</li>
+        <li><strong>The app or extension you choose</strong> (ChainIntegrate Account<span class="outside-app">, LUKSO's UP Browser extension or Universal Profiles app, UP Wallet</span>): signs the statement and the renunciation with your profile, on your device. It is a separate program, with its own notice: <a href="https://account.chainintegrate.it/privacy.html" target="_blank" rel="noopener">ChainIntegrate Account's</a>.</li>
         <li><strong>LUKSO's public profile index</strong> (Envio), only if you search a profile by name on the Verify page: our server does the search. The index receives the name and our server's IP, not yours. The name stays in the server's memory for a minute at most and is not stored.</li>
         <li><strong>Aruba S.p.A.</strong> (Italy), a provider processing data on our behalf: the server the service runs on (database, logs, encrypted backups), the alert e-mails sent to ChainIntegrate and ChainIntegrate's mailbox.</li>
-        <li><strong>WalletConnect (Reown, Inc.)</strong>, only if you connect a phone app (UP Wallet or LUKSO's Universal Profiles app): requests between this page and the app go through its servers (relay). It sees the profile address, the network, the IP and the session's technical data; the content of the requests (text to sign, records) is encrypted between the page and the app. No usage statistics are sent to Reown. Reown is based in the United States: this data may be processed outside the European Union. According to its <a href="https://reown.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a>, transfers outside the European Economic Area use the lawful transfer mechanisms provided by law. If you do not want that, use an extension on a computer.</li>
         <li><strong>Anyone reading the public register</strong>: sees the badges of the profiles. If you move your primary profile, the two operations happen close together and may reveal that both profiles belong to the same person.</li>
         <li><strong>Alerts to ChainIntegrate</strong>: for service problems and notable events (for example an exception request) we receive an e-mail with the profile address, never card data.</li>
       </ul>
+      <div class="outside-app">
+        <p><strong>Only if you use UP Wallet or Universal Profiles on a phone.</strong> The connection between this page and those apps goes through the servers of WalletConnect (Reown, Inc.). If you use ChainIntegrate Account, or a computer extension that connects directly to the page, Reown receives nothing.</p>
+        <p>Reown sees the profile address, the network, the IP and the session's technical data. The content of the requests is encrypted between the page and the app, and we send it no usage statistics. It is based in the United States: this data may be processed outside the European Union. According to its <a href="https://reown.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a>, transfers outside the European Economic Area use the mechanisms provided by law.</p>
+      </div>
       <h2>6 · What stays in your browser</h2>
-      <p>The language and theme you chose, the number of the statement in progress (for the session only) and, if you connect a phone app, the WalletConnect connection data, until you press "Disconnect". Nothing else.</p>
+      <p>The language and theme you chose, and the number of the statement in progress, at most until it expires (15 minutes), or while the page stays open.<span class="outside-app"> Only if you connect UP Wallet or Universal Profiles on a phone, also the data of that connection, until you press "Disconnect".</span> Nothing else.</p>
       <h2>7 · Your rights</h2>
       <p>Under Regulation (EU) 2016/679 (GDPR) you can ask for access to your data and receive it in a machine-readable format (portability), or for its erasure, from the "My badge" page ("Download my data" gives a JSON file), signing the request with your profile: only whoever controls it can do so. If the profile no longer has a valid badge, the request covers that profile only. Rectification and restriction of processing, and requests from people who no longer have a profile with a valid badge, are made by writing to the contacts in section 2: we will ask for a signature of the profile or, for the data of all your profiles, a signature with your CIE, to be sure the request comes from you. You can withdraw your consent at any time. Erasure invalidates the badges and also deletes the tax code fingerprint: afterwards you could link the CIE again as if for the first time. You can also renounce the badge yourself from the "My badge" page. You can lodge a complaint with the Italian data protection authority (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">garanteprivacy.it</a>). What is in the public register (the badge and its history) cannot be deleted by anyone.</p>
       <h2>8 · Minors and changes</h2>
       <p>The service is for adults only: the age is read from the certificate's tax code, during the check only. If this notice changes, the date at the top changes; previous versions stay in the <a href="https://github.com/ChainIntegrate/up-cie-link/commits/main/frontend/js/i18n.js" target="_blank" rel="noopener">repository history</a>.</p>`,
 
     guideTitle: "Guide",
-    guideSubtitle: "How to link your profile to your CIE, verify a badge and manage yours.",
+    guideSubtitle: "How to verify your identity with ChainIntegrate Account and your Italian electronic identity card.",
+    guideSoon: "Verification from the ChainIntegrate Account app is coming and is not available yet. This guide explains how it will work.",
     guide: `
-      <h2>1 · What you need</h2>
-      <ul>
-        <li>Your <strong>CIE</strong> (Italian electronic identity card) with its PIN and a reader (NFC or USB).</li>
-        <li><strong>CieSign</strong>, the program to sign files with the CIE, on a computer.</li>
-        <li>Your <strong>profile</strong>, in one of these programs:
-          <ul>
-            <li>on a phone, the <strong>Universal Profiles</strong> app, for iPhone and Android (<a href="https://apps.apple.com/app/id6702018631" target="_blank" rel="noopener">App Store</a>, <a href="https://play.google.com/store/apps/details?id=io.universaleverything.universalprofiles" target="_blank" rel="noopener">Play Store</a>): from the Link page on the phone it opens with a tap. If your profile is in the extension, you can export it to the app;</li>
-            <li>the <strong>UP Browser</strong> extension, on a computer (<a href="https://chromewebstore.google.com/detail/universal-profiles/abpickdkkbnbcoepogfhkhennhfhehfn" target="_blank" rel="noopener">Chrome Web Store</a>);</li>
-            <li>alternatively <strong>UP Wallet</strong>, by ChainIntegrate, as an <a href="https://github.com/ChainIntegrate/up-wallet-android/releases" target="_blank" rel="noopener">Android app</a> or a <a href="https://github.com/ChainIntegrate/up-wallet-extension/releases" target="_blank" rel="noopener">computer extension</a>. The app opens with a tap on the phone, or by scanning a QR code from a computer; the extension is opened on this page with "Connect the active tab's site". To install the app and authorize the key on your profile, follow the <a href="https://crosschain-lukso.chainintegrate.it/up-crosschain-guide.html" target="_blank" rel="noopener">UP Wallet guide</a>, "Tools" section: you need an administration key of the profile usable from a computer. The extension's instructions are on its GitHub page. First read the conditions in the <a href="/note-legali" data-link>legal notes</a>.</li>
-          </ul>
-        </li>
-        <li>About 10 minutes. Linking is free.</li>
-      </ul>
+      <h2>1 · In short</h2>
+      <p>With the <strong>ChainIntegrate Account</strong> app you link your account to your Italian electronic identity card (CIE). You sign a short statement twice: with the account and with the card. If both signatures are valid, the account receives a <strong>badge</strong>. You do everything on the phone, in about 10 minutes, free of charge.</p>
+      <p>The badge is public and says that a person with a valid CIE is behind the account. It contains no name, tax code or card data. On these pages the account is also called "profile".</p>
 
-      <h2>2 · Linking your profile, step by step</h2>
+      <h2>2 · What you need</h2>
+      <ul>
+        <li>Your <strong>CIE</strong> and its PIN.</li>
+        <li>An Android phone with NFC and a screen lock (fingerprint, face or PIN).</li>
+        <li>A <strong>ChainIntegrate account</strong>. Today it is created on a computer, with the <a href="https://chromewebstore.google.com/detail/djmmccacningahefoaepjgefdojohmbj" target="_blank" rel="noopener">ChainIntegrate Account extension</a> and an invitation code. The steps are in the <a href="https://account.chainintegrate.it/guida.html" target="_blank" rel="noopener">account guide</a>.</li>
+        <li>The <strong>ChainIntegrate Account</strong> app for Android, linked to your account. The app is in closed testing on Google Play:
+          <ol>
+            <li>write to <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a> with the Google address you use on the phone, to be added to the testers' list;</li>
+            <li>with that address, <a href="https://play.google.com/apps/testing/it.chainintegrate.account" target="_blank" rel="noopener">join the test</a>;</li>
+            <li><a href="https://play.google.com/store/apps/details?id=it.chainintegrate.account" target="_blank" rel="noopener">install the app from Google Play</a>.</li>
+          </ol></li>
+        <li>The <strong>CieSign</strong> app, which signs files with the card.</li>
+      </ul>
+      <p>The verification concerns a person, so it is only for <strong>personal accounts</strong>, not for company ones. ChainIntegrate turns it on: if you do not see it in the app, write to <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a>.</p>
+
+      <h2>3 · Verifying your identity, step by step</h2>
       <ol>
-        <li><strong>Profile</strong>: on the <a href="/collega" data-link>Link</a> page choose the app or extension and connect your profile. On a phone the first choice is the Universal Profiles app; on a computer, the extension.</li>
-        <li><strong>Mode</strong>: "First link" if your CIE is not yet linked to any profile (also to renew the badge of the same profile); the other two modes are explained in section 5.</li>
-        <li><strong>Consent</strong>: read the privacy notice and give your consent; the service prepares the statement, a short text with the profile address.</li>
-        <li><strong>Profile signature</strong>: check that the address is yours and sign with the profile. You have 5 minutes.</li>
-        <li><strong>CIE signature</strong>: download the statement file without opening or editing it; in CieSign choose <em>Sign</em>, the file and the <strong>CAdES (.p7m)</strong> format, place the CIE on the reader and enter the PIN; then upload the <strong>.p7m</strong> file here. The statement is valid for 15 minutes from its creation.</li>
-        <li><strong>Result</strong>: the service checks the signature, the card's certificate and its revocation, then issues the badge. It usually takes less than a minute; at the end you get links to the record and the badge.</li>
+        <li><strong>Open the verification</strong>: in the app go to the "Account" page and, in the "Identity" box, press "Verify your identity".</li>
+        <li><strong>Connect the account</strong>: press "ChainIntegrate Account" and confirm.</li>
+        <li><strong>Choose the mode</strong>: the first time it is "First link". The other two are explained in section 6.</li>
+        <li><strong>Give your consent</strong>: read the privacy notice, then press "Prepare the statement".</li>
+        <li><strong>Sign with the account</strong>: press "Sign with the profile" and confirm with the phone's lock. You have 5 minutes.</li>
+        <li><strong>Sign with the card</strong>: press "Download the statement" and open the file in CieSign, without changing it. Choose the <strong>CAdES (.p7m)</strong> format, hold the card against the phone and enter the PIN.</li>
+        <li><strong>Send the signed file</strong>: go back to ChainIntegrate Account, choose the <strong>.p7m</strong> file and press "Send the signed file".</li>
+        <li><strong>Wait for the result</strong>: the service checks the signatures and the card, then issues the badge. It usually takes less than a minute.</li>
       </ol>
-      <p>If time runs out, start again: a new statement is needed.</p>
+      <p>The statement is valid for 15 minutes from when you prepare it. If time runs out, start again with a new one.</p>
 
-      <h2>3 · Verifying a profile</h2>
-      <p>On the <a href="/verifica" data-link>Verify</a> page anyone can enter the name or address of a profile and read the state of its badge from the public register, without connecting anything. Names are not unique: when you search by name you choose the profile from a list and check its address. You can also share the direct link to the verification of your profile.</p>
+      <h2>4 · How long it lasts and when it stops being valid</h2>
       <ul>
-        <li><strong>Valid</strong>: the profile has a badge in force. You see the verification date, the expiry and whether it is the person's primary profile.</li>
-        <li><strong>Expired</strong>: the expiry date has passed. Renew it with a valid card.</li>
-        <li><strong>Invalidated</strong>: the holder renounced it, moved the primary profile or erased their data, or the card's certificate was revoked.</li>
-        <li><strong>Revoked</strong>: revoked by ChainIntegrate; it cannot be renewed.</li>
-        <li><strong>No badge</strong>: the profile never received one.</li>
+        <li><strong>Expiry</strong>: the badge expires on the first day of the month in which the card expires. With the new card, repeat the verification on the same account, again with "First link".</li>
+        <li><strong>Lost or stolen card</strong>: when you report it, its certificate is revoked. The service checks this every day and invalidates the badge.</li>
+        <li><strong>Your own choice</strong>: you can renounce the badge or erase your data at any time.</li>
+        <li><strong>Abuse</strong>: ChainIntegrate may revoke a badge. In that case it cannot be renewed.</li>
       </ul>
-      <p>The badge stays visible on the profile even when it is no longer valid, as a record: only the state shown by the Verify page says whether it is valid.</p>
+      <p>A badge that is no longer valid stays visible as a record. Only the state shown on the <a href="/verifica" data-link>Verify</a> page says whether it is valid.</p>
 
-      <h2>4 · My badge</h2>
-      <p>On the <a href="/il-mio-bollino" data-link>My badge</a> page you connect your profile and you can:</p>
+      <h2>5 · Managing the badge and your data</h2>
+      <p>In the app, on the "Account" page, press "Manage the verification". <a href="/il-mio-bollino" data-link>My badge</a> opens, where you can:</p>
       <ul>
-        <li><strong>renew it</strong>: when you get a new card, link again with the same profile and the new CIE. With the same card there is no need: the badge already lasts until the card expires;</li>
-        <li><strong>renounce it</strong>: you confirm with the profile and the badge is invalidated. Recording this has a small cost, paid by the profile. It cannot be undone: to get the badge back, link again with your CIE;</li>
-        <li><strong>download or erase your data</strong>: you sign the request with the profile, at no cost. If the profile's badge is valid, the request covers all the profiles linked to your CIE; otherwise only that profile. Erasure invalidates the badges that are still valid.</li>
+        <li><strong>download your data</strong>: a copy of what we keep about you;</li>
+        <li><strong>erase your data</strong>: this also invalidates the badges linked to your CIE that are still valid;</li>
+        <li><strong>renounce the badge</strong>: it cannot be undone. To get it back, repeat the verification with the card.</li>
       </ul>
+      <p>Renouncing and erasing are confirmed from an <strong>administrator</strong> device of the account. If this account's badge is no longer valid, the copy and the erasure cover this account only, not the others linked to your CIE.</p>
 
-      <h2>5 · More than one profile</h2>
+      <h2>6 · If you have more than one account</h2>
       <p>Each CIE has <strong>one primary profile</strong>. To use another one you have two options:</p>
       <ul>
-        <li><strong>Move the primary profile</strong>: link the new profile with this mode; the old profile's badge is invalidated. It can be done once every 30 days.</li>
-        <li><strong>Additional profile</strong>: one more profile besides the primary one (which must have a valid badge). On the first attempt you get a code: send it to <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a>, so we can tell you when the exception is approved. Once approved, link again with the "Additional profile" mode. In the public register the two profiles are not linked to each other.</li>
+        <li><strong>Move the primary profile</strong>: the new account becomes the primary one and the old one's badge is invalidated. It can be done once every 30 days. It is also the way to go if you lost access to the old account.</li>
+        <li><strong>Additional profile</strong>: add an account and keep the primary one, which must have a valid badge. On the first attempt you get a code: send it to <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a>. Once ChainIntegrate approves it, repeat the verification with the same mode. In the public register the two accounts are not linked to each other.</li>
       </ul>
 
-      <h2>6 · Frequently asked questions</h2>
+      <h2>7 · Checking someone else's badge</h2>
+      <p>On the <a href="/verifica" data-link>Verify</a> page anyone can search for a profile by name or address, without signing in. Names are not unique: choose the profile from the list and check that the address is the right one. The state can be:</p>
       <ul>
-        <li><strong>What does someone looking at my profile see?</strong> That it has a "CIE verified" badge, with the verification date, the expiry and whether it is the primary profile. Never name, tax code or card data.</li>
-        <li><strong>Why does it expire on the first of the month?</strong> The badge expires on the first day of the month in which the card expires: this way the exact date, which would help identify the person, is not in the public register.</li>
-        <li><strong>My card expires this month.</strong> The badge would expire at once, so the service does not issue it: use your new card when you have it.</li>
-        <li><strong>I lost my card or it was stolen.</strong> When you report it, its certificate is revoked; the service checks this every day and invalidates the badge. Link again with the new card.</li>
-        <li><strong>I lost access to my profile.</strong> Link a new profile with "Move the primary profile": the old one's badge is invalidated. For your data, write to us: we will ask for a signature with your CIE.</li>
-        <li><strong>How much does it cost?</strong> Linking is free: the service pays for issuing the badge. Only renouncing has a small cost, paid by your profile.</li>
-        <li><strong>Is it an identity document?</strong> No. The badge only says that whoever controlled the profile also signed with a valid CIE. It is not a public service: see the <a href="/note-legali" data-link>legal notes</a>.</li>
+        <li><strong>Valid</strong>: you see the verification date, the expiry and whether it is the person's primary profile.</li>
+        <li><strong>Expired</strong>: the expiry date has passed.</li>
+        <li><strong>Invalidated</strong>: renounced, data erased, moved to another profile, or the card's certificate was revoked.</li>
+        <li><strong>Revoked</strong>: revoked by ChainIntegrate.</li>
+        <li><strong>No badge</strong>: the profile never received one.</li>
       </ul>
 
-      <h2>7 · Common problems</h2>
+      <h2>8 · Frequently asked questions</h2>
       <ul>
-        <li><strong>"The profile signature is not valid"</strong>: the key you used does not have permission to sign for the profile. Add it in the profile settings, or sign in with another key.</li>
-        <li><strong>The signed file is not accepted</strong>: upload the <strong>.p7m</strong> created by CieSign in CAdES format, signed on the downloaded statement without changes.</li>
-        <li><strong>The phone app is on another network</strong>: in the app choose the "LUKSO" network and try again.</li>
-        <li><strong>"Too many checks in progress" or "maximum number of badges"</strong>: the service has limits to protect itself from abuse. Try again after the time shown.</li>
+        <li><strong>Can others see who I am?</strong> The badge shows no name, tax code or card data. Anyone who already knows that the account is yours, however, learns that you have a verified CIE.</li>
+        <li><strong>Why does it expire on the first of the month?</strong> This way the card's exact date, which would help identify you, is not in the public register.</li>
+        <li><strong>My card expires this month.</strong> The badge would expire at once, so it is not issued. Do the verification with the new card.</li>
+        <li><strong>Does ChainIntegrate see the card's PIN?</strong> No. You enter it only in CieSign.</li>
+        <li><strong>Is it an identity document?</strong> No, and it is not a public service: see the <a href="/note-legali" data-link>legal notes</a>.</li>
+      </ul>
+
+      <h2>9 · Common problems</h2>
+      <ul>
+        <li><strong>The signed file is not accepted</strong>: it must be the <strong>.p7m</strong> created by CieSign in CAdES format, from the downloaded file, unchanged.</li>
+        <li><strong>Time ran out</strong>: start again. Have the card and PIN ready before preparing the statement.</li>
+        <li><strong>"Too many verifications" or "maximum number of badges"</strong>: the service has limits to protect itself from abuse. Try again after the time shown.</li>
         <li>For anything else: <a href="https://t.me/Simone_1977_2" target="_blank" rel="noopener">Telegram</a> or <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a>.</li>
-      </ul>`,
+      </ul>
+      <div class="outside-app">
+      <h2>10 · Other programs you can use</h2>
+      <p>If you already have a profile in one of these programs, you can use it from the <a href="/collega" data-link>Link</a> page. The steps are the same. The card signs with CieSign, on the phone or on a computer with a reader.</p>
+      <ul>
+        <li><strong>Universal Profiles</strong>, an app for iPhone and Android (<a href="https://apps.apple.com/app/id6702018631" target="_blank" rel="noopener">App Store</a>, <a href="https://play.google.com/store/apps/details?id=io.universaleverything.universalprofiles" target="_blank" rel="noopener">Play Store</a>): on a phone it opens with a tap.</li>
+        <li><strong>UP Browser</strong>, an extension for computers (<a href="https://chromewebstore.google.com/detail/universal-profiles/abpickdkkbnbcoepogfhkhennhfhehfn" target="_blank" rel="noopener">Chrome Web Store</a>).</li>
+        <li><strong>UP Wallet</strong>, by ChainIntegrate, as an <a href="https://github.com/ChainIntegrate/up-wallet-android/releases" target="_blank" rel="noopener">Android app</a> or a <a href="https://github.com/ChainIntegrate/up-wallet-extension/releases" target="_blank" rel="noopener">computer extension</a>. The app opens with a tap on the phone, or by scanning a QR code from a computer; the extension is opened on this page with "Connect the active tab's site". To install the app and authorize the key on your profile, follow the <a href="https://crosschain-lukso.chainintegrate.it/up-crosschain-guide.html" target="_blank" rel="noopener">UP Wallet guide</a>, "Tools" section: you need an administration key of the profile usable from a computer. The extension's instructions are on its GitHub page. First read the conditions in the <a href="/note-legali" data-link>legal notes</a>.</li>
+      </ul>
+      <p>With these programs, renouncing the badge has a small cost, paid by the profile. If you see "The profile signature is not valid", the key used does not have permission to sign for the profile: add it in the settings, or sign in with another key. If the app is on another network, choose the "LUKSO" network.</p>
+      </div>`,
 
     legalTitle: "Legal notes",
     legal: `
@@ -952,10 +1014,12 @@ const T = {
       <h2>Experimental service</h2>
       <p>The service is in testing and provided as is, without warranties. ChainIntegrate may revoke a badge in case of abuse. The code is public under the Apache-2.0 licence.</p>
       <h2>Apps and extensions for access</h2>
-      <p>The app or extension you connect your profile with is a program separate from this service, with its own conditions. The UP Browser extension and the Universal Profiles app are LUKSO's.</p>
-      <p>UP Wallet is an open-source project by ChainIntegrate, experimental and provided without warranties. Its key can move the profile's money and digital assets within the permissions you give it: use it only if you know how they work, and with small amounts. Today the app and the extension are downloaded from the project's pages on GitHub; in the future they may also be distributed through the stores.</p>
-      <h2>Third-party components</h2>
-      <p>Only for the connection with a phone app, the page loads two unmodified third-party components: the WalletConnect client of Reown, Inc., under the <a href="/vendor/WALLETCONNECT-LICENSE.md" target="_blank" rel="noopener">WalletConnect Community License</a> (Portions © 2025 Reown, Inc. All Rights Reserved), and qrcode-generator by Kazuhiko Arase (MIT licence). Full list of the bundled packages and their licences: <a href="https://github.com/ChainIntegrate/up-cie-link/tree/main/frontend/vendor" target="_blank" rel="noopener">frontend/vendor</a>.</p>`,
+      <p>The app or extension you connect your profile with is a program separate from this service, with its own conditions. <span class="outside-app">The UP Browser extension and the Universal Profiles app are LUKSO's.</span></p>
+      <p class="outside-app">UP Wallet is an open-source project by ChainIntegrate, experimental and provided without warranties. Its key can move the profile's money and digital assets within the permissions you give it: use it only if you know how they work, and with small amounts. Today the app and the extension are downloaded from the project's pages on GitHub; in the future they may also be distributed through the stores.</p>
+      <div class="outside-app">
+        <h2>Third-party components</h2>
+        <p>Only for the connection with a phone app, the page loads two unmodified third-party components: the WalletConnect client of Reown, Inc., under the <a href="/vendor/WALLETCONNECT-LICENSE.md" target="_blank" rel="noopener">WalletConnect Community License</a> (Portions © 2025 Reown, Inc. All Rights Reserved), and qrcode-generator by Kazuhiko Arase (MIT licence). Full list of the bundled packages and their licences: <a href="https://github.com/ChainIntegrate/up-cie-link/tree/main/frontend/vendor" target="_blank" rel="noopener">frontend/vendor</a>.</p>
+      </div>`,
 
     techTitle: "Technical details",
     techSubtitle: "For people who know LUKSO, and for anyone who wants to use the badge in their own application.",

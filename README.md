@@ -10,12 +10,11 @@ and marks the UP with a soulbound "verified" badge. **No name, tax code or card 
 ## How it works
 
 1. The backend prepares a short **statement** containing the UP address, a one-time nonce and an expiry.
-2. The **UP signs** the statement (ERC-1271: the backend checks it with the UP's `isValidSignature`): with the UP
-   Browser extension or UP Wallet's extension on a computer, or with LUKSO's Universal Profiles app or UP Wallet on a
-   phone (WalletConnect).
+2. The **UP signs** the statement (ERC-1271: the backend checks it with the UP's `isValidSignature`): with
+   ChainIntegrate Account's Android app (integration in progress), the UP Browser extension or UP Wallet's extension on a
+   computer, or LUKSO's Universal Profiles app or UP Wallet on a phone (WalletConnect).
 3. The **CIE signs the same statement** with the holder's key on the chip, unlocked by the card PIN
-   (today with the CieSign app; next with an Android app reading the card over NFC, whose channel stays disabled
-   until the app ships).
+   (with the CieSign app; a channel for an app that reads the card over NFC exists in the backend and is disabled).
 4. The backend verifies the CIE signature, the certificate chain up to the Ministero dell'Interno CA, and revocation
    (OCSP, fail-closed). It derives a pseudonymous uniqueness key from the tax code (HMAC with a server-side secret)
    and discards every personal value.
@@ -54,8 +53,8 @@ revoked, and only these two reads tell whether it is valid now.
 | Spike | Verify a real CIE signature (`spike/`) | done, all checks passed on a real CIE |
 | 1 | Attester contract, tests, deployment (`contracts/`) | done; **mainnet** `0xc945c5FABBc19dBd04f90a1a4878cfA0F78C5e38` (block 8661334, 2026-10-27), LSP4 metadata and creator data (LSP4Creators/LSP12IssuedAssets) set; Blockscout shows a partial match (same bytecode; the exact source is commit `8746055`), full verification to retry |
 | 2 | Backend (Node/Express): statements, ERC-1271, CIE verification, minting, jobs, monitor, backups | done |
-| 3 | Frontend: connect UP, sign, show badge, self-service data export/erasure, admin page | done; live on mainnet since 2026-10-27 (first mainnet badges: a primary UP and an additional UP by exception, from a phone). Wallets: UP Browser extension (computer), UP Wallet for Android (phone, or QR code from a computer; real tests on 2026-10-26, whole link done from the phone) and LUKSO's Universal Profiles app (phones only, opened by its own WalletConnect link; on 2026-10-27 pairing and UP signature on mainnet verified, the badge itself was not minted through it). Not on the admin page, which is desktop-only. User guide (`/guida`), link previews (Open Graph). Earlier on testnet: first real UP + CIE link on 2026-10-15; renounce, data export, re-link after renouncing and data erasure tested by the owner |
-| 4 | Android app (NFC signature), end-to-end demo | to do |
+| 3 | Frontend: connect UP, sign, show badge, self-service data export/erasure, admin page | done; live on mainnet since 2026-10-27 (first mainnet badges: a primary UP and an additional UP by exception, from a phone). Wallets: UP Browser extension (computer), UP Wallet for Android (phone, or QR code from a computer; real tests on 2026-10-26, whole link done from the phone) and LUKSO's Universal Profiles app (phones only, opened by its own WalletConnect link; on 2026-10-27 pairing and UP signature on mainnet verified, the badge itself was not minted through it). Not on the admin page, which is desktop-only. User guide (`/guida`), link previews (Open Graph). Since 2026-12-27: UP Wallet's extension and ChainIntegrate Account recognised when they announce themselves (EIP-6963), search by name on the Verify page, plain words on every public page with the technical ones on `/dettagli-tecnici`. Earlier on testnet: first real UP + CIE link on 2026-10-15; renounce, data export, re-link after renouncing and data erasure tested by the owner |
+| 4 | Identity verification in the [ChainIntegrate Account](https://github.com/ChainIntegrate/up-onboarding) Android app: from its "Account" page, on personal accounts chosen by ChainIntegrate, with CieSign for the card | in progress: the app's part is written, not released and not tried on a phone. Reading the card over NFC inside the app: later |
 | Server | Service on the VPS: PM2, separate signer, monitor and backup timers, nginx + TLS (`docs/operations.md`) | done (2026-10-15); switched to mainnet on 2026-10-27, testnet data deleted |
 | Audit | Three security/privacy reviews (2026-10-14, 2026-10-15, 2026-10-27) and their fixes (`docs/audit/`) | done: every finding fixed or decided (third review: UCL-44 … UCL-54 handled on 2026-10-27); separate signer process (UCL-08) and complete privacy notice (UCL-14) done on 2026-10-27; CIE certificate policy checked (UCL-13, the service is a relying party as the policy describes it); off-site backups (UCL-25) deferred to a reasonable number of users |
 | EU eID | Same attestation with other European eID cards that carry a signing certificate | exploring: looking for testers |
@@ -67,7 +66,7 @@ revoked, and only these two reads tell whether it is valid now.
 contracts/   Hardhat 3 project: UpCieBadge (LSP8 soulbound), tests, deploy/verify/metadata scripts, deployments/
 backend/     Node/Express service: statements, UP and CIE verification, minting queue, indexer, monitor, backups
 signer/      Separate process holding the attester key and the server secrets (no network, local socket, rate limits)
-frontend/    Static pages: link, verify, my badge, guide, privacy, legal notes (third-party code only for the phone
+frontend/    Static pages: link, verify, my badge, guide, privacy, legal notes, technical details (third-party code only for the phone
              wallets: WalletConnect client, vendored, loaded on demand)
 deploy/      PM2, systemd timers (monitor, backup), nginx site; server operations in docs/operations.md
 spike/       Stand-alone scripts to create a statement and verify a CIE CAdES signature

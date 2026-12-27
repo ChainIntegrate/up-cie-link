@@ -13,6 +13,7 @@ attests the domain to UP Wallet).
 | `/collega` | link flow: connect UP → mode → consent → UP signature → CIE signature (CieSign `.p7m`) → result |
 | `/verifica/<up>` | public badge status of any UP (read on-chain by the backend); `/verifica` also finds a UP by its name, from a list to choose from (`../backend/src/profiles.js`) |
 | `/il-mio-bollino` | badge of the connected UP: renew, renounce (`renounce()` sent by the UP) |
+| `/guida` | user guide, centred on ChainIntegrate Account; the notice at its top (`guideSoon`) is to be removed when the app with the identity verification is published |
 | `/privacy`, `/note-legali` | privacy notice and legal notes |
 | `/dettagli-tecnici` | technical details for the LUKSO community, the only public page with the technical words; not offered inside the ChainIntegrate Account app |
 | `/admin` | contract owner only (not in the menu): login signed by the owner UP, service status, exception requests, revoke/reinstate, badge metadata, emergency stop. Every transaction is prepared by the backend and signed by the owner UP in the wallet; on mainnet `MAINNET` must be typed to confirm |
@@ -22,6 +23,9 @@ attests the domain to UP Wallet).
   the phone apps through `js/wc.js`: WalletConnect, QR code, session kept until "Disconnect"; the admin page offers
   the UP Browser Extension only); `js/api.js` backend calls;
   `js/theme.js` light/dark theme before the first paint.
+- Elements with class `outside-app` (other wallets, WalletConnect/Reown) are left out inside the ChainIntegrate Account app.
+- The statement in progress is kept in the browser until it expires, so it is found again if the phone closes the app
+  while the person signs in CieSign.
 - The browser never calls an RPC node: on-chain reads go through the backend. Data from the network is always
   inserted as text, never as HTML.
 - `img/logo.png`, `img/banner.png`: placeholders (SVG sources in `img/src/`).
