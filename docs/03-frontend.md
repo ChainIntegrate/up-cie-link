@@ -146,6 +146,35 @@ controller e invia transazioni dalla UP. Per farlo la pagina deve includere il l
   il bollino si legge on-chain per quell'indirizzo. Ammessi anche `@nome` e `nome#abcd`.
 - **Testi**: condizioni e distribuzione di UP Wallet solo nelle note legali e nella guida, non sotto i pulsanti.
 
+### 5.2 Testi semplici per tutti (decisione di Simone del 2026-12-27)
+
+Un solo sito, con parole comuni; i termini tecnici stanno solo nella pagina `/dettagli-tecnici`, collegata dal piè di
+pagina insieme al logo LUKSO. Dentro l'app ChainIntegrate Account il collegamento e il logo non compaiono, e
+quell'indirizzo mostra la home.
+
+| Prima | Ora (IT) | Ora (EN) |
+|---|---|---|
+| Universal Profile, UP | profilo | profile |
+| UP principale / aggiuntiva | profilo principale / aggiuntivo | primary / additional profile |
+| blockchain | registro pubblico (che non si può cancellare) | public register |
+| conio del bollino | emissione del bollino | issuing the badge |
+| transazione | registrazione | record |
+| enunciato | dichiarazione | statement |
+| wallet | app o estensione con cui accedi | app or extension |
+| controller con permesso SIGN | chiave che può firmare per il profilo | key allowed to sign for the profile |
+
+Restano come sono:
+- il **testo da firmare** (enunciato v2 e richiesta sui dati v1): cambiarlo richiede una nuova versione. Il passo della
+  firma spiega che nel testo il profilo è chiamato "Universal Profile";
+- nome e descrizione del bollino (`frontend/metadata/badge.json`, con hash on-chain);
+- la pagina admin, riservata all'owner;
+- i nomi dei programmi (UP Wallet, UP Browser, Universal Profiles) e "LUKSO" dove è il nome della rete da scegliere
+  nell'app, o di chi fa un programma o riceve i dati (note legali, privacy);
+- la parola "blockchain", una volta, nell'informativa: chi dà il consenso deve sapere dove finisce il bollino.
+
+`backend/test/texts.test.js` controlla le due lingue e fallisce se un termine tecnico torna nei testi per il pubblico.
+Le eccezioni sono elencate lì, con il motivo.
+
 ## 6. Pagina admin (decisione del 2026-10-14; A1-A5 e pulsante di emergenza confermati il 2026-10-15)
 
 Decisione: le operazioni dell'owner si fanno da una pagina admin che funziona **solo se la UP collegata è quella di

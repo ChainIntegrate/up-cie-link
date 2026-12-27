@@ -14,6 +14,7 @@ attests the domain to UP Wallet).
 | `/verifica/<up>` | public badge status of any UP (read on-chain by the backend); `/verifica` also finds a UP by its name, from a list to choose from (`../backend/src/profiles.js`) |
 | `/il-mio-bollino` | badge of the connected UP: renew, renounce (`renounce()` sent by the UP) |
 | `/privacy`, `/note-legali` | privacy notice and legal notes |
+| `/dettagli-tecnici` | technical details for the LUKSO community, the only public page with the technical words; not offered inside the ChainIntegrate Account app |
 | `/admin` | contract owner only (not in the menu): login signed by the owner UP, service status, exception requests, revoke/reinstate, badge metadata, emergency stop. Every transaction is prepared by the backend and signed by the owner UP in the wallet; on mainnet `MAINNET` must be typed to confirm |
 
 - `js/app.js` router and pages; `js/admin.js` the admin page; `js/i18n.js` all texts (Italian and English); `js/up.js` wallet requests

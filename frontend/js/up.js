@@ -66,8 +66,11 @@ export function announcedWallet(which) {
   };
 }
 
-/** This site opened inside the ChainIntegrate Account app: no other wallet can be reached from there. */
-export const inAccountApp = () => Boolean(window.ChainIntegrateAccountApp) && announced.has(ANNOUNCED_WALLETS.account);
+/** This site is open inside the ChainIntegrate Account app (known at once, before the account announces itself). */
+export const insideAccountApp = () => Boolean(window.ChainIntegrateAccountApp);
+
+/** As above, and the account is ready to connect: no other wallet can be reached from there. */
+export const inAccountApp = () => insideAccountApp() && announced.has(ANNOUNCED_WALLETS.account);
 
 const wrap = async (fn) => {
   try {

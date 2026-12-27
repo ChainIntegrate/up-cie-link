@@ -265,13 +265,13 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     const { page, problems } = await newPage();
     await page.goto(site + "/");
     await page.getByRole("heading", { level: 1 }).waitFor();
-    assert.equal(await page.locator("h1").textContent(), "Collega la tua Universal Profile alla tua CIE");
+    assert.equal(await page.locator("h1").textContent(), "Collega il tuo profilo alla tua Carta d'Identità Elettronica");
     await shot(page, "01-home-dark");
     assert.ok(await page.getByText("Rete di prova").isVisible());
 
     // language and theme toggles
     await page.click("#langToggle");
-    assert.equal(await page.locator("h1").textContent(), "Link your Universal Profile to your CIE");
+    assert.equal(await page.locator("h1").textContent(), "Link your profile to your Italian electronic identity card");
     assert.equal(await page.getAttribute("html", "lang"), "en");
     await page.click("#langToggle");
     assert.equal(await page.getAttribute("html", "data-theme"), "dark");
@@ -282,13 +282,13 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await shot(page, "02-home-light");
 
     // link flow
-    await page.getByRole("link", { name: "Collega la UP" }).click();
+    await page.getByRole("link", { name: "Collega il profilo" }).click();
     await page.getByRole("button", { name: "Estensione UP Browser" }).waitFor();
     assert.ok(!/\bnull\b|\bundefined\b/.test(await page.locator("main").innerText()), "no stray null/undefined in the connect panel");
     await page.getByRole("button", { name: "Estensione UP Browser" }).click();
     await shot(page, "03-mode");
     await page.getByRole("button", { name: "Avanti" }).click();
-    const create = page.getByRole("button", { name: "Prepara l'enunciato" });
+    const create = page.getByRole("button", { name: "Prepara la dichiarazione" });
     await create.waitFor();
     assert.equal(await page.locator(".notice.err").count(), 0, "no error notice on the consent step");
     assert.equal(await create.isDisabled(), true, "consent is required");
@@ -299,18 +299,18 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     const text = await page.locator("pre.statement").textContent();
     assert.ok(text.includes(`Universal-Profile: ${up}`));
     await shot(page, "04-up-sign");
-    await page.getByRole("button", { name: "Firma con la UP" }).click();
+    await page.getByRole("button", { name: "Firma con il profilo" }).click();
     await page.locator("#p7m").waitFor();
     await shot(page, "05-cie");
 
     // CIE step: the downloaded file has exactly the statement bytes; "CieSign" signs it
-    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Scarica l'enunciato" }).click()]);
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Scarica la dichiarazione" }).click()]);
     const file = readFileSync(await download.path());
     assert.equal(file.toString("ascii"), text);
     assert.match(download.suggestedFilename(), /^up-cie-link-[0-9a-f]{8}\.txt$/);
     await page.setInputFiles("#p7m", { name: "enunciato.txt.p7m", mimeType: "application/pkcs7-mime", buffer: pki.signCades(file) });
     await page.getByRole("button", { name: "Invia il file firmato" }).click();
-    await page.getByText("Fatto: la UP ha il bollino").waitFor({ timeout: 30_000 });
+    await page.getByText("Fatto: il profilo ha il bollino").waitFor({ timeout: 30_000 });
     await shot(page, "06-done");
 
     // verify page
@@ -331,7 +331,7 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.getByRole("link", { name: "Il mio bollino" }).click();
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Rinuncia" }).click();
-    await page.getByText("Transazione inviata.").waitFor({ timeout: 30_000 });
+    await page.getByText("Rinuncia inviata.").waitFor({ timeout: 30_000 });
     assert.equal(await page.locator("#badgeState").textContent(), "Bollino invalidato");
     await page.locator("#stillVisible").waitFor(); // M-10: the token stays on the profile, the state decides
     await shot(page, "08-mine-renounced");
@@ -343,9 +343,9 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.getByText("Ecco i tuoi dati.").waitFor();
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Cancella i miei dati" }).click();
-    await page.getByText("Dati cancellati (1 UP).").waitFor();
+    await page.getByText("Dati cancellati (profili: 1).").waitFor();
     await page.getByRole("button", { name: "Scarica i miei dati" }).click();
-    await page.getByText("Non conserviamo dati collegati a questa UP.").waitFor();
+    await page.getByText("Non conserviamo dati collegati a questo profilo.").waitFor();
 
     // a direct visit to a deep link works (SPA fallback) and shows the same state
     await page.goto(`${site}/verifica/${up}`);
@@ -372,9 +372,9 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.getByRole("button", { name: "Avanti" }).click();
     await page.check("#consentRead");
     await page.check("#consentAgree");
-    await page.getByRole("button", { name: "Prepara l'enunciato" }).click();
+    await page.getByRole("button", { name: "Prepara la dichiarazione" }).click();
     const text = await page.locator("pre.statement").textContent();
-    await page.getByRole("button", { name: "Firma con la UP" }).click();
+    await page.getByRole("button", { name: "Firma con il profilo" }).click();
     await page.locator("#p7m").waitFor();
 
     // past the 5-minute UP deadline: the CIE step stays (the backend still accepts the file)
@@ -384,11 +384,11 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
 
     await page.setInputFiles("#p7m", { name: "s.p7m", mimeType: "application/pkcs7-mime", buffer: pki.signCades(Buffer.from(text, "ascii")) });
     await page.getByRole("button", { name: "Invia il file firmato" }).click();
-    await page.getByText("Fatto: la UP ha il bollino").waitFor({ timeout: 30_000 });
+    await page.getByText("Fatto: il profilo ha il bollino").waitFor({ timeout: 30_000 });
 
     // past the 15-minute statement expiry: the result stays
     await page.clock.fastForward("10:00");
-    assert.equal(await page.getByText("Fatto: la UP ha il bollino").isVisible(), true);
+    assert.equal(await page.getByText("Fatto: il profilo ha il bollino").isVisible(), true);
     assert.equal(await page.getByText("Enunciato scaduto").isVisible(), false);
     assert.deepEqual(problems, []);
   });
@@ -491,13 +491,13 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.getByRole("button", { name: "Avanti" }).click();
     await page.check("#consentRead");
     await page.check("#consentAgree");
-    await page.getByRole("button", { name: "Prepara l'enunciato" }).click();
-    await page.getByRole("button", { name: "Firma con la UP" }).click();
+    await page.getByRole("button", { name: "Prepara la dichiarazione" }).click();
+    await page.getByRole("button", { name: "Firma con il profilo" }).click();
     await page.locator("#p7m").waitFor();
     await page.setInputFiles("#p7m", { name: "x.p7m", mimeType: "application/pkcs7-mime", buffer: pki.signCades(Buffer.from("another text")) });
     await page.getByRole("button", { name: "Invia il file firmato" }).click();
     await page.getByText("Collegamento non riuscito").waitFor({ timeout: 30_000 });
-    assert.ok(await page.getByText("Il file firmato non contiene esattamente l'enunciato").isVisible());
+    assert.ok(await page.getByText("Il file firmato non contiene esattamente la dichiarazione").isVisible());
     await shot(page, "09-error");
     assert.deepEqual(problems, []);
   });
@@ -524,8 +524,8 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.getByRole("button", { name: "Avanti" }).click();
     await page.check("#consentRead");
     await page.check("#consentAgree");
-    await page.getByRole("button", { name: "Prepara l'enunciato" }).click();
-    await page.getByRole("button", { name: "Firma con la UP" }).click();
+    await page.getByRole("button", { name: "Prepara la dichiarazione" }).click();
+    await page.getByRole("button", { name: "Firma con il profilo" }).click();
     await page.locator("#p7m").waitFor();
     // the connected wallet is named, and can be left for another one
     await page.getByRole("link", { name: "Il mio bollino" }).click();
@@ -548,9 +548,26 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.locator("#connectAccount").waitFor();
     assert.equal(await page.locator("main .actions button").count(), 1);
     await shot(page, "15-account-app");
+    assert.equal(await page.locator('a[href="/dettagli-tecnici"]').count(), 0, "no technical page inside the account app");
+    assert.equal(await page.locator("footer .lukso").count(), 0);
     await page.locator("#connectAccount").click();
     await page.getByRole("button", { name: "Avanti" }).waitFor();
     assert.deepEqual(problems, []);
+  });
+
+  it("the technical details are one link away on the site, and closed inside the account app", async () => {
+    const { page, problems } = await newPage(undefined, { extension: false });
+    await page.goto(site + "/");
+    await page.locator('footer a[href="/dettagli-tecnici"]').click();
+    await page.getByRole("heading", { level: 1, name: "Dettagli tecnici" }).waitFor();
+    assert.ok(await page.getByText("isVerifiedPrimary(address up)").isVisible());
+    await shot(page, "17-technical");
+    assert.deepEqual(problems, []);
+
+    const app = await newPage(undefined, { extension: false, announce: ["it.chainintegrate.account"], accountApp: true });
+    await app.page.goto(site + "/dettagli-tecnici");
+    await app.page.locator('main a[href="/collega"]').waitFor();
+    assert.equal(await app.page.getByText("isVerifiedPrimary").count(), 0);
   });
 
   it("verify by name: the person chooses the address from a list", async () => {
@@ -573,7 +590,7 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.locator("#nameResults").waitFor();
     assert.equal(await rows.count(), 1);
     await ask("nobody");
-    await page.getByText("Nessuna UP trovata").waitFor();
+    await page.getByText("Nessun profilo trovato").waitFor();
     await ask("a");
     await page.getByText("almeno due lettere").waitFor();
     await ask("0x12");
@@ -600,14 +617,14 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.getByRole("button", { name: "Avanti" }).click();
     await page.check("#consentRead");
     await page.check("#consentAgree");
-    await page.getByRole("button", { name: "Prepara l'enunciato" }).click();
+    await page.getByRole("button", { name: "Prepara la dichiarazione" }).click();
     const text = await page.locator("pre.statement").textContent();
-    await page.getByRole("button", { name: "Firma con la UP" }).click();
+    await page.getByRole("button", { name: "Firma con il profilo" }).click();
     await page.locator("#p7m").waitFor();
     // a renewed card (expiring later): the same UP was linked by the earlier tests (UCL-46 accepts only a later expiry)
     await page.setInputFiles("#p7m", { name: "s.p7m", mimeType: "application/pkcs7-mime", buffer: pki.signCades(Buffer.from(text, "ascii"), { holder: renewedCard }) });
     await page.getByRole("button", { name: "Invia il file firmato" }).click();
-    await page.getByText("Fatto: la UP ha il bollino").waitFor({ timeout: 30_000 });
+    await page.getByText("Fatto: il profilo ha il bollino").waitFor({ timeout: 30_000 });
 
     // the session is kept: after a reload "My badge" is connected without pairing again
     await page.goto(site + "/il-mio-bollino");

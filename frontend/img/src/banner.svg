@@ -14,6 +14,6 @@
     <path d="M105 260 L175 330 L300 195" fill="none" stroke="#7fe6ff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
   </g>
   <text x="720" y="400" font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-size="150" font-weight="800" fill="#e6eef5">UP CIE Link</text>
-  <text x="726" y="500" font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-size="52" font-weight="600" fill="#46c8ea" filter="url(#glow)">Universal Profile + CIE</text>
+  <text x="726" y="500" font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-size="52" font-weight="600" fill="#46c8ea" filter="url(#glow)">Profilo + CIE</text>
   <text x="726" y="590" font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-size="40" fill="#93a1af">by ChainIntegrate</text>
 </svg>
