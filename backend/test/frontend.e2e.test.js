@@ -550,9 +550,63 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await shot(page, "15-account-app");
     assert.equal(await page.locator('a[href="/dettagli-tecnici"]').count(), 0, "no technical page inside the account app");
     assert.equal(await page.locator("footer .lukso").count(), 0);
+    // what is about other programs is left out: Reown is not involved there
+    for (const path of ["/", "/guida", "/privacy", "/note-legali"]) {
+      await page.goto(site + path);
+      await page.locator("main h1").waitFor();
+      assert.doesNotMatch(await page.locator("main").innerText(), /Reown|WalletConnect|UP Wallet|UP Browser/, path);
+    }
+    await page.goto(site + "/collega");
     await page.locator("#connectAccount").click();
     await page.getByRole("button", { name: "Avanti" }).waitFor();
     assert.deepEqual(problems, []);
+  });
+
+  it("the phone closed the app during the CIE step: the statement is found again until it expires", async () => {
+    const { page } = await newPage(undefined, { extension: false, announce: ["it.chainintegrate.account"], accountApp: true });
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": "192.0.2.9" });
+    await page.goto(site + "/collega");
+    await page.locator("#connectAccount").click();
+    await page.getByRole("button", { name: "Avanti" }).click();
+    await page.check("#consentRead");
+    await page.check("#consentAgree");
+    await page.getByRole("button", { name: "Prepara la dichiarazione" }).click();
+    await page.getByRole("button", { name: "Firma con il profilo" }).click();
+    await page.locator("#p7m").waitFor();
+    // a closed app loses the session storage and keeps the local one
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await page.locator("#p7m").waitFor();
+    // once expired it is not offered again, and nothing is left in the browser
+    await page.evaluate(() => {
+      sessionStorage.clear();
+      localStorage.setItem("ucl-statement", localStorage.getItem("ucl-statement").replace(/ .*/, " 1"));
+    });
+    await page.reload();
+    await page.locator("#connectAccount").waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem("ucl-statement")), null);
+  });
+
+  it("outside the app the guide and the privacy notice cover the other programs too", async () => {
+    const { page } = await newPage(undefined, { extension: false });
+    await page.goto(site + "/privacy");
+    await page.getByText("Solo se usi UP Wallet o Universal Profiles sul telefono.").waitFor();
+    await shot(page, "18-privacy");
+    await page.goto(site + "/guida");
+    await page.locator('a[href="https://play.google.com/apps/testing/it.chainintegrate.account"]').waitFor();
+    await page.getByText("10 · Altri programmi per accedere").waitFor();
+    await shot(page, "19-guide");
+  });
+
+  it("an operation that needs an administrator device says so", async () => {
+    const { page } = await newPage(undefined, { extension: false });
+    await page.goto(site + "/");
+    const code = await page.evaluate(async () => {
+      const { signStatement } = await import("/js/up.js");
+      const request = async () => { throw Object.assign(new Error("Not allowed by ChainIntegrate Account (admin_only)."), { code: 4100 }); };
+      return signStatement({ request }, "0x", "x").catch((e) => e.code);
+    });
+    assert.equal(code, "ADMIN_DEVICE_ONLY");
   });
 
   it("the technical details are one link away on the site, and closed inside the account app", async () => {
@@ -629,6 +683,11 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     // the session is kept: after a reload "My badge" is connected without pairing again
     await page.goto(site + "/il-mio-bollino");
     await page.getByText("con ChainIntegrate UP Wallet").waitFor(); // the name the app gives in the session
+    // the badge read by an earlier test stays in the backend's cache for 10 s: read again until it is over
+    for (let i = 0; i < 12 && (await page.locator("#badgeState").textContent()) !== "Bollino valido"; i++) {
+      await page.waitForTimeout(1000);
+      await page.reload();
+    }
     assert.equal(await page.locator("#badgeState").textContent(), "Bollino valido");
     // the admin page offers the extension only (desktop only)
     await page.goto(site + "/admin");

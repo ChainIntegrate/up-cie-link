@@ -2,7 +2,7 @@
 
 `UpCieBadge` is a soulbound LSP8 badge (one token per Universal Profile) stating that the UP was linked to a valid
 Italian CIE. No name, tax code or card data on-chain: only source, verification time, expiry (first day of the month
-after the card's expiry) and status.
+in which the card expires) and status.
 Design and decisions: [`../docs/01-contratto.md`](../docs/01-contratto.md).
 
 - Solidity 0.8.28, viaIR, optimizer 200 runs, EVM `paris`; Hardhat 3, ethers v6.

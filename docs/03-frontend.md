@@ -1,6 +1,6 @@
 # UP CIE Link — Fase 3: frontend
 
-Stato (2026-10-19): **in funzione in testnet** su `up-cie-link.chainintegrate.it`. Decisioni F1-F8 (§4), pagina
+Stato (2026-12-27): **in funzione su LUKSO mainnet dal 2026-10-27**, su `up-cie-link.chainintegrate.it`. Decisioni F1-F8 (§4), pagina
 admin A1-A5 (§6) confermate e implementate; primo collegamento reale (UP + CIE con CieSign) riuscito il 2026-10-15.
 Dopo il secondo audit: in "Il mio bollino" export e cancellazione dei dati firmati dalla UP (UCL-31); nella pagina
 admin i contratti sostituiti (UCL-38). Provati dall'owner: rinuncia, export, nuovo collegamento dopo la rinuncia, cancellazione dei dati, fermo dei contratti sostituiti.
@@ -174,6 +174,19 @@ Restano come sono:
 
 `backend/test/texts.test.js` controlla le due lingue e fallisce se un termine tecnico torna nei testi per il pubblico.
 Le eccezioni sono elencate lì, con il motivo.
+
+### 5.3 Guida, privacy e app ChainIntegrate Account (richieste di Simone del 2026-12-27)
+
+- **Guida**: riscritta intorno all'app ChainIntegrate Account (pagina "Account", riquadro "Identità"), con i link al test
+  chiuso di Google Play. Gli altri programmi stanno in una sezione finale. In alto un avviso (`guideSoon`) dice che la
+  funzione è in arrivo: va tolto quando l'app viene pubblicata (up-onboarding, PR 3).
+- **Privacy**: Reown (WalletConnect) riguarda solo UP Wallet e Universal Profiles collegati da telefono; ora è un
+  paragrafo a parte, che lo dice per primo.
+- **Dentro l'app** gli elementi con classe `outside-app` non compaiono: altri programmi, Reown, componenti di terzi.
+- **Dichiarazione in corso**: conservata nel browser fino alla scadenza, per ritrovarla se il telefono chiude l'app
+  mentre si firma in CieSign.
+- **Dispositivi**: rinuncia e cancellazione dei dati si confermano solo da un dispositivo amministratore dell'account
+  (errore 4100 `admin_only` dell'app, mostrato in parole semplici). Con l'account la rinuncia non costa nulla.
 
 ## 6. Pagina admin (decisione del 2026-10-14; A1-A5 e pulsante di emergenza confermati il 2026-10-15)
 

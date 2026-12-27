@@ -13,6 +13,28 @@ const POLL_MS = 2000;
 const session = storage("session");
 const prefs = storage("local");
 
+// The statement in progress: found again after a reload and, until it expires, also when the phone closed the app or the
+// browser while the person was signing in CieSign (the session storage is lost then).
+const STATEMENT = "ucl-statement";
+const ongoing = {
+  get() {
+    const inSession = session.get(STATEMENT);
+    if (inSession) return inSession;
+    const [id, expiresAt] = (prefs.get(STATEMENT) ?? "").split(" ");
+    if (id && Date.now() < Number(expiresAt)) return id;
+    prefs.del(STATEMENT);
+    return null;
+  },
+  set(s) {
+    session.set(STATEMENT, s.id);
+    prefs.set(STATEMENT, `${s.id} ${Date.parse(s.expiresAt)}`);
+  },
+  clear() {
+    session.del(STATEMENT);
+    prefs.del(STATEMENT);
+  },
+};
+
 const state = {
   config: null, // GET /api/config
   wallet: null, // connector { kind, request, ... }
@@ -78,7 +100,7 @@ const routes = [
   [/^\/verifica\/?$/, () => viewVerify(null)],
   [/^\/verifica\/(0x[0-9a-fA-F]{40})\/?$/, (m) => viewVerify(m[1])],
   [/^\/il-mio-bollino\/?$/, viewMine],
-  [/^\/guida\/?$/, () => viewStatic("guideTitle", "guide", t("guideSubtitle"))],
+  [/^\/guida\/?$/, viewGuide],
   [/^\/privacy\/?$/, () => viewStatic("privacyTitle", "privacy", t("privacySubtitle"))],
   [/^\/note-legali\/?$/, () => viewStatic("legalTitle", "legal")],
   // technical words only here; not offered inside the ChainIntegrate Account app
@@ -120,7 +142,7 @@ window.addEventListener("popstate", render);
 // ------------------------------------------------------------------ pages
 
 function viewHome() {
-  return h(
+  return forThisApp(h(
     "div",
     {},
     h("img", { class: "banner", src: "/img/banner.png", alt: "", width: 1980, height: 840 }),
@@ -133,11 +155,21 @@ function viewHome() {
       h("section", { class: "panel" }, h("h2", {}, t("needTitle")), h("div", { class: "text", html: t("need") })),
       h("section", { class: "panel" }, h("h2", {}, t("rulesTitle")), h("div", { class: "text", html: t("rules") })),
     ),
-  );
+  ));
 }
 
-function viewStatic(titleKey, bodyKey, subtitle) {
-  return h("div", {}, h("h1", {}, t(titleKey)), subtitle ? h("p", { class: "lead" }, subtitle) : null, h("section", { class: "panel text", html: t(bodyKey) }));
+function viewStatic(titleKey, bodyKey, subtitle, note = null) {
+  return forThisApp(h("div", {}, h("h1", {}, t(titleKey)), subtitle ? h("p", { class: "lead" }, subtitle) : null, note, h("section", { class: "panel text", html: t(bodyKey) })));
+}
+
+/** Inside the ChainIntegrate Account app, leaves out what is about programs that cannot be used there. */
+function forThisApp(page) {
+  if (insideAccountApp()) for (const el of page.querySelectorAll(".outside-app")) el.remove();
+  return page;
+}
+
+function viewGuide() {
+  return viewStatic("guideTitle", "guide", t("guideSubtitle"), notice("warn", t("guideSoon")));
 }
 
 /** Connection panel: one button per wallet. Calls onConnected(up) once the UP is known. */
@@ -330,8 +362,8 @@ function viewLink() {
 
   const draw = (...content) => root.replaceChildren(h("h1", {}, t("linkTitle")), stepsBar(), ...content);
 
-  // resume a statement of this browser session (reload during the CIE step or while waiting)
-  const resumeId = session.get("ucl-statement");
+  // resume the statement in progress (reload, app closed during the CIE step or while waiting)
+  const resumeId = ongoing.get();
   if (resumeId) {
     draw(h("p", {}, h("span", { class: "spinner" }), " ", t("loading")));
     api.statement(resumeId).then(
@@ -340,11 +372,11 @@ function viewLink() {
           flow.statement = s;
           return s.status === "pending_cie" ? stepCie() : stepWait();
         }
-        session.del("ucl-statement");
+        ongoing.clear();
         stepConnect();
       },
       () => {
-        session.del("ucl-statement");
+        ongoing.clear();
         stepConnect();
       },
     );
@@ -416,7 +448,7 @@ function viewLink() {
       try {
         const signature = await signStatement(state.wallet, state.up, s.text);
         flow.statement = { ...(await api.upSignature(s.id, signature)), text: s.text };
-        session.set("ucl-statement", s.id);
+        ongoing.set(flow.statement);
         stepCie();
       } catch (e) {
         if (["UP_SIGNATURE_WINDOW_EXPIRED", "STATEMENT_EXPIRED"].includes(codeOf(e))) return expired();
@@ -511,7 +543,7 @@ function viewLink() {
 
   function stepResult() {
     flow.step = 5;
-    session.del("ucl-statement");
+    ongoing.clear();
     const s = flow.statement;
     const restart = h("div", { class: "actions" }, h("button", { type: "button", class: "btn secondary", onclick: () => navigate("/collega") }, t("restart")));
     if (s.status === "done") {
@@ -539,7 +571,7 @@ function viewLink() {
   }
 
   function expired() {
-    session.del("ucl-statement");
+    ongoing.clear();
     flow.step = 5;
     draw(
       h("section", { class: "panel" },
@@ -714,7 +746,7 @@ function renouncePanel(up, done) {
       errBox.replaceChildren(errorNotice(e));
     }
   });
-  return h("section", { class: "panel" }, h("h2", {}, t("renounceTitle")), h("p", {}, t("renounceText")), errBox, btn);
+  return h("section", { class: "panel" }, h("h2", {}, t("renounceTitle")), h("p", {}, t("renounceText"), insideAccountApp() ? null : ` ${t("renounceCost")}`), errBox, btn);
 }
 
 // UCL-31: export / erasure of the data kept about the person, asked by signing with the UP
