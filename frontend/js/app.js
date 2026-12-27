@@ -240,7 +240,8 @@ function pairWindow(app, onWallet) {
   const phone = isPhone();
   const status = h("p", { class: "small", id: "wcStatus", role: "status" }, t("wcPreparing"));
   const qr = h("img", { class: "qr", id: "wcQr", alt: t("wcQrAlt"), hidden: true });
-  const open = h("a", { class: phone ? "btn" : "btn secondary", id: "wcOpen", "aria-disabled": "true" }, k("wcOpenApp"));
+  // the link opens an app on this same device: only on a phone (on a computer the QR code is scanned with the phone)
+  const open = phone ? h("a", { class: "btn", id: "wcOpen", "aria-disabled": "true" }, k("wcOpenApp")) : null;
   const copy = lukso ? null : h("button", { type: "button", class: "btn secondary", id: "wcCopy", disabled: true }, t("wcCopy"));
   const cancel = h("button", { type: "button", class: "btn secondary", id: "wcCancel" }, t("cancel"));
   const qrBox = h("div", { class: "qr-box" }, qr);
@@ -264,8 +265,10 @@ function pairWindow(app, onWallet) {
     async onUri(u) {
       uri = u;
       const link = lukso ? luksoAppLink(u) : u;
-      open.href = link;
-      open.removeAttribute("aria-disabled");
+      if (open) {
+        open.href = link;
+        open.removeAttribute("aria-disabled");
+      }
       if (copy) copy.disabled = false;
       status.textContent = t("wcWaiting");
       if (lukso) return;
