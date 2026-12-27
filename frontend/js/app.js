@@ -1,9 +1,9 @@
 // UP CIE Link frontend: static ES modules, no third-party code, no build step.
-// Routes: / · /collega · /verifica[/<up>] · /il-mio-bollino · /guida · /privacy · /note-legali
+// Routes: / · /collega · /verifica[/<up>] · /il-mio-bollino · /guida · /privacy · /note-legali · /dettagli-tecnici
 import { ApiError, api } from "./api.js";
 import { fill, h, shortAddr, storage } from "./dom.js";
 import { errorText, formatDate, getLang, setLang, t } from "./i18n.js";
-import { WalletError, announcedWallet, connectUp, discoverWallets, extensionWallet, inAccountApp, onWalletAnnounced, renounce, signStatement } from "./up.js";
+import { WalletError, announcedWallet, connectUp, discoverWallets, extensionWallet, inAccountApp, insideAccountApp, onWalletAnnounced, renounce, signStatement } from "./up.js";
 import { viewAdmin } from "./admin.js";
 import { pairUpWallet, qrDataUrl, restoreUpWallet } from "./wc.js";
 
@@ -50,7 +50,11 @@ function renderChrome() {
   theme.textContent = light ? "☾" : "☀";
   theme.title = light ? t("themeToDark") : t("themeToLight");
   theme.setAttribute("aria-label", theme.title);
-  document.getElementById("footer").replaceChildren(h("p", { html: t("footer") }), h("p", { class: "small" }, t("footerNote")));
+  document.getElementById("footer").replaceChildren(
+    h("p", { html: t("footer") }),
+    ...(insideAccountApp() ? [] : [h("p", { html: t("footerTech") })]),
+    h("p", { class: "small" }, t("footerNote")),
+  );
 }
 
 function setupToggles() {
@@ -77,6 +81,8 @@ const routes = [
   [/^\/guida\/?$/, () => viewStatic("guideTitle", "guide", t("guideSubtitle"))],
   [/^\/privacy\/?$/, () => viewStatic("privacyTitle", "privacy", t("privacySubtitle"))],
   [/^\/note-legali\/?$/, () => viewStatic("legalTitle", "legal")],
+  // technical words only here; not offered inside the ChainIntegrate Account app
+  [/^\/dettagli-tecnici\/?$/, () => (insideAccountApp() ? viewHome() : viewStatic("techTitle", "tech", t("techSubtitle")))],
   // owner only, not in the menu: the backend checks the owner on-chain and the signed login
   [/^\/admin\/?$/, () => viewAdmin({ state, walletPanel, notice, errorNotice, explorerTx })],
 ];
