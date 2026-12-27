@@ -3,6 +3,7 @@
 import express from "express";
 import { getAddress, isAddress } from "ethers";
 import { AdminError, adminRouter } from "./admin.js";
+import { parseName } from "./profiles.js";
 import { FlowError } from "./cieFlow.js";
 import { audit } from "./db.js";
 import { SubjectError } from "./subject.js";
@@ -51,8 +52,8 @@ export function rateLimiter({ windowMs, max, clock, maxEntries = 50_000 }) {
   };
 }
 
-/** Short in-memory cache of badge reads (UCL-15: limits RPC calls caused by public requests). */
-function badgeCache(ttlMs = 10_000, maxEntries = 10_000) {
+/** Short in-memory cache of public reads (UCL-15: limits the calls caused by public requests). */
+function readCache(ttlMs = 10_000, maxEntries = 10_000) {
   const cache = new Map();
   return async (key, now, load) => {
     const hit = cache.get(key);
@@ -67,9 +68,9 @@ function badgeCache(ttlMs = 10_000, maxEntries = 10_000) {
 /**
  * @param {{db: any, cfg: any, upChecker: {isUniversalProfile: Function, isValidUpSignature: Function},
  *          cieFlow?: {submit: Function}, badge?: any, subject?: {challenge: Function, execute: Function},
- *          clock?: () => number}} deps
+ *          profiles?: {search: Function}, clock?: () => number}} deps
  */
-export function createApp({ db, cfg, upChecker, cieFlow, badge, admin, subject, healthInfo = () => ({}), clock = Date.now }) {
+export function createApp({ db, cfg, upChecker, cieFlow, badge, admin, subject, profiles, healthInfo = () => ({}), clock = Date.now }) {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", "loopback"); // behind nginx on the same host
@@ -97,7 +98,8 @@ export function createApp({ db, cfg, upChecker, cieFlow, badge, admin, subject, 
   app.use(express.json({ limit: "64kb", inflate: false }));
 
   const general = rateLimiter({ windowMs: 60_000, max: 120, clock });
-  const cachedBadge = badgeCache();
+  const cachedBadge = readCache();
+  const cachedNames = readCache(60_000, 2_000);
   const creation = rateLimiter({ windowMs: 60_000, max: 10, clock });
 
   // UCL-23: details (indexer, queue) only for local callers such as the monitor; through nginx just "ok"
@@ -239,6 +241,18 @@ export function createApp({ db, cfg, upChecker, cieFlow, badge, admin, subject, 
       res.json(body);
     } catch (e) {
       next(e instanceof HttpError ? e : new HttpError(502, "CHAIN_READ_FAILED"));
+    }
+  });
+
+  // Universal Profiles by name, for the Verify page (profiles.js). POST: the name stays out of the web server's logs.
+  app.post("/api/profiles/search", rateLimiter({ windowMs: 60_000, max: 20, clock }), async (req, res, next) => {
+    const q = parseName(req.body?.name);
+    if (!q) return next(new HttpError(400, "INVALID_NAME"));
+    if (!profiles) return next(new HttpError(503, "NAME_SEARCH_FAILED"));
+    try {
+      res.json({ profiles: await cachedNames(`${q.name.toLowerCase()}#${q.suffix}`, clock(), () => profiles.search(q)) });
+    } catch {
+      next(new HttpError(502, "NAME_SEARCH_FAILED"));
     }
   });
 

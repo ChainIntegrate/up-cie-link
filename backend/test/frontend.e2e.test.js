@@ -58,6 +58,8 @@ function serveFrontend(port, apiBase) {
         method: req.method,
         headers: {
           "content-type": req.headers["content-type"] ?? "application/octet-stream",
+          // as nginx does: a test may play another client (the backend limits requests per address)
+          ...(req.headers["x-forwarded-for"] ? { "x-forwarded-for": req.headers["x-forwarded-for"] } : {}),
           ...(req.headers.cookie ? { cookie: req.headers.cookie } : {}),
           ...(req.headers.origin ? { origin: req.headers.origin } : {}),
         },
@@ -116,7 +118,7 @@ function fakeSignClientBundle() {
 }
 
 describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "contracts not built") || (!browserAvailable && "playwright not installed") }, () => {
-  let node, pki, renewedCard, stopOcsp, stopSigner, server, web, dir, site, up, profile, controller, ownerProfile, ownerController, badgeAddress, oldBadgeAddress, browser, logs = "";
+  let node, pki, renewedCard, stopOcsp, stopSigner, server, web, dir, site, up, profile, controller, ownerProfile, ownerController, badgeAddress, oldBadgeAddress, browser, stopIndex, logs = "";
 
   before(async () => {
     node = await startNode({ chainId: 4201 });
@@ -164,8 +166,20 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     const apiPort = await freePort();
     const webPort = await freePort();
     site = `http://127.0.0.1:${webPort}`;
+    // a stand-in for LUKSO's profile index (search by name)
+    const indexPort = await freePort();
+    const index = createHttpServer(async (req, res) => {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const { search } = JSON.parse(Buffer.concat(chunks)).variables;
+      const rows = search.toLowerCase() === "alice" ? [{ id: `0x${"ab".repeat(20)}`, name: "Alice <b>" }, { id: up.toLowerCase(), name: "Alice" }] : [];
+      res.end(JSON.stringify({ data: { search_profiles: rows } }));
+    });
+    await new Promise((r) => index.listen(indexPort, "127.0.0.1", r));
+    stopIndex = () => index.close();
     const env = {
       ...process.env,
+      PROFILE_INDEX_URL: `http://127.0.0.1:${indexPort}/`,
       NETWORK: "luksoTestnet",
       RPC_URL: node.url,
       PORT: String(apiPort),
@@ -193,13 +207,14 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     server?.kill("SIGTERM");
     stopSigner?.();
     stopOcsp?.();
+    stopIndex?.();
     node?.stop();
     pki?.cleanup();
     if (dir) rmSync(dir, { recursive: true, force: true });
   });
 
   /** A page with the UP Browser Extension stub, backed by the controller key in Node. */
-  async function newPage(who = { up: () => up, profile: () => profile, controller: () => controller }, { extension = true, upWallet = false } = {}) {
+  async function newPage(who = { up: () => up, profile: () => profile, controller: () => controller }, { extension = true, upWallet = false, announce = [], accountApp = false } = {}) {
     const page = await browser.newPage({ acceptDownloads: true });
     const problems = [];
     page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
@@ -231,6 +246,18 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
       });
     }
     if (upWallet) await page.addInitScript(fakeSignClientBundle);
+    if (accountApp) await page.addInitScript(() => { window.ChainIntegrateAccountApp = {}; });
+    // wallets that announce themselves (EIP-6963); window.__announce(rdns) plays one that arrives later
+    await page.addInitScript((list) => {
+      const announceOne = (rdns) => {
+        const provider = { request: ({ method, params }) => { (window.__asked ??= []).push(rdns); return window.__walletRequest(method, params ?? []); }, on() {} };
+        const send = () => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", { detail: { info: { uuid: rdns, name: "<i>x</i>", icon: "", rdns }, provider } }));
+        window.addEventListener("eip6963:requestProvider", send);
+        send();
+      };
+      window.__announce = announceOne;
+      list.forEach(announceOne);
+    }, announce);
     return { page, problems };
   }
 
@@ -474,6 +501,86 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await shot(page, "09-error");
     assert.deepEqual(problems, []);
   });
+  it("wallets that announce themselves: UP Wallet and ChainIntegrate Account connect without WalletConnect", async () => {
+    // nothing announced: UP Wallet means the QR code, and ChainIntegrate Account is not offered
+    const { page, problems } = await newPage(undefined, { extension: false, announce: ["com.other.wallet"] });
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": "192.0.2.7" });
+    await page.goto(site + "/collega");
+    await page.locator("#connectUpWallet").waitFor();
+    assert.equal(await page.locator("#connectUpWallet").textContent(), "UP Wallet");
+    assert.equal(await page.locator("#connectUpWalletHere, #connectAccount").count(), 0);
+    await shot(page, "13-connect-none");
+    // the wallets arrive while the page is open: the buttons appear without a reload
+    await page.evaluate(() => { window.__announce("it.chainintegrate.upwallet"); window.__announce("it.chainintegrate.account"); });
+    await page.locator("#connectAccount").waitFor();
+    assert.equal(await page.locator("#connectUpWallet").textContent(), "UP Wallet sul telefono");
+    assert.equal(await page.getByText("Estensione UP Browser non trovata").count(), 0);
+    await shot(page, "14-connect-announced");
+    await page.locator("#connectUpWalletHere").click();
+    await page.getByRole("button", { name: "Avanti" }).waitFor();
+    assert.deepEqual([...new Set(await page.evaluate(() => window.__asked))], ["it.chainintegrate.upwallet"]);
+    assert.equal(await page.evaluate(() => window.SignClientBundle), undefined, "WalletConnect's code is not loaded");
+    // the statement is signed there
+    await page.getByRole("button", { name: "Avanti" }).click();
+    await page.check("#consentRead");
+    await page.check("#consentAgree");
+    await page.getByRole("button", { name: "Prepara l'enunciato" }).click();
+    await page.getByRole("button", { name: "Firma con la UP" }).click();
+    await page.locator("#p7m").waitFor();
+    // the connected wallet is named, and can be left for another one
+    await page.getByRole("link", { name: "Il mio bollino" }).click();
+    await page.getByText("(con UP Wallet)").waitFor();
+    await page.locator("#wcDisconnect").click();
+    await page.locator("#connectAccount").click();
+    await page.getByText("(con ChainIntegrate Account)").waitFor();
+    // the admin page keeps offering the UP Browser extension only
+    await page.getByRole("link", { name: "UP CIE Link" }).click();
+    await page.evaluate(() => { history.pushState(null, "", "/admin"); dispatchEvent(new PopStateEvent("popstate")); });
+    await page.getByText("La pagina admin si usa solo dal computer").waitFor();
+    assert.equal(await page.locator("#connectUpWalletHere, #connectAccount, #connectUpWallet").count(), 0);
+    assert.deepEqual(problems, []);
+  });
+
+  it("inside the ChainIntegrate Account app: only its own button", async () => {
+    const { page, problems } = await newPage(undefined, { extension: false, announce: ["it.chainintegrate.account"], accountApp: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(site + "/collega");
+    await page.locator("#connectAccount").waitFor();
+    assert.equal(await page.locator("main .actions button").count(), 1);
+    await shot(page, "15-account-app");
+    await page.locator("#connectAccount").click();
+    await page.getByRole("button", { name: "Avanti" }).waitFor();
+    assert.deepEqual(problems, []);
+  });
+
+  it("verify by name: the person chooses the address from a list", async () => {
+    const { page, problems } = await newPage(undefined, { extension: false });
+    await page.goto(site + "/verifica");
+    const ask = async (v) => { await page.fill("input[type=text]", v); await page.locator("main form button").click(); };
+    await ask("alice");
+    await page.locator("#nameResults").waitFor();
+    const rows = page.locator("#nameResults button");
+    assert.equal(await rows.count(), 2);
+    assert.equal(await rows.first().locator("strong").textContent(), `Alice#${up.slice(2, 6).toLowerCase()}`);
+    assert.equal(await rows.first().locator("code").textContent(), up);
+    assert.equal(await rows.nth(1).locator("strong").textContent(), "Alice <b>#abab", "a name is text, never markup");
+    assert.equal(await page.locator("#badge").count(), 0, "no badge before the choice");
+    await shot(page, "16-verify-name");
+    await rows.first().click();
+    await page.locator("#badge").waitFor();
+    assert.equal(new URL(page.url()).pathname, `/verifica/${up}`);
+    await ask("Alice#abab");
+    await page.locator("#nameResults").waitFor();
+    assert.equal(await rows.count(), 1);
+    await ask("nobody");
+    await page.getByText("Nessuna UP trovata").waitFor();
+    await ask("a");
+    await page.getByText("almeno due lettere").waitFor();
+    await ask("0x12");
+    await page.getByText("Indirizzo non valido.").waitFor();
+    assert.deepEqual(problems, []);
+  });
+
   it("UP Wallet for Android (WalletConnect): pair with the QR code, sign, kept after reload, disconnect", async () => {
     const { page, problems } = await newPage(undefined, { extension: false, upWallet: true });
     await page.goto(site + "/collega");

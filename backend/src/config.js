@@ -2,6 +2,7 @@
 // The contract address and DEPLOY_BLOCK come from contracts/deployments/<NETWORK>.json (source of truth).
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { PROFILE_INDEXES } from "./profiles.js";
 
 const envFile = fileURLToPath(new URL("../.env", import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -60,6 +61,8 @@ export function loadConfig(env = process.env) {
     allowRawChannel: env.ALLOW_RAW_CHANNEL === "true", // UCL-40: Android app channel, off until the app ships
     // UP Wallet for Android through WalletConnect (docs/03-frontend.md §5): public Reown project ID, empty = off
     walletConnectProjectId: env.WALLETCONNECT_PROJECT_ID || null,
+    // LUKSO's public profile index, for the search by name on the Verify page (profiles.js)
+    profileIndexUrl: env.PROFILE_INDEX_URL || PROFILE_INDEXES[network],
     indexerMaxRange: int("INDEXER_MAX_RANGE", env, 2000),
     notifyEachLink: env.NOTIFY_EACH_LINK === "true", // one email per successful link: on during tests, then off
     backupDir: env.BACKUP_DIR || null, // shown on the admin page

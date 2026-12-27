@@ -33,6 +33,7 @@ export const api = {
   upSignature: (id, signature) => call(`/api/statements/${encodeURIComponent(id)}/up-signature`, { method: "POST", json: { signature } }),
   cieCades: (id, bytes) => call(`/api/statements/${encodeURIComponent(id)}/cie-cades`, { method: "POST", body: bytes }),
   badge: (up) => call(`/api/badge/${encodeURIComponent(up)}`),
+  profiles: (name) => call("/api/profiles/search", { method: "POST", json: { name } }),
   // UCL-31: data-subject requests signed by the UP
   subjectChallenge: (up, action) => call("/api/subject/challenge", { method: "POST", json: { up, action } }),
   subjectRequest: (text, tag, signature) => call("/api/subject/request", { method: "POST", json: { text, tag, signature } }),

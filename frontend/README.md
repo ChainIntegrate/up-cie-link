@@ -2,7 +2,7 @@
 
 Static pages served by nginx on the same domain as the API (`/api` is proxied to the backend). Plain HTML, CSS and
 JavaScript modules written for this project: **no build step, no CDN, no external fonts**, and no third-party code
-except the UP Wallet connection (`vendor/`, WalletConnect, loaded only when it is used; see `vendor/README.md`).
+except the connection with a phone app (`vendor/`, WalletConnect, loaded only when it is used; see `vendor/README.md`).
 A strict Content-Security-Policy (see `../deploy/nginx/up-cie-link.conf`) allows only files from this domain; the
 only other origins are WalletConnect's relay (`connect-src`) and its Verify service (`frame-src`, a hidden iframe that
 attests the domain to UP Wallet).
@@ -11,14 +11,15 @@ attests the domain to UP Wallet).
 |---|---|
 | `/` | what the service does, what goes on-chain |
 | `/collega` | link flow: connect UP → mode → consent → UP signature → CIE signature (CieSign `.p7m`) → result |
-| `/verifica/<up>` | public badge status of any UP (read on-chain by the backend) |
+| `/verifica/<up>` | public badge status of any UP (read on-chain by the backend); `/verifica` also finds a UP by its name, from a list to choose from (`../backend/src/profiles.js`) |
 | `/il-mio-bollino` | badge of the connected UP: renew, renounce (`renounce()` sent by the UP) |
 | `/privacy`, `/note-legali` | privacy notice and legal notes |
 | `/admin` | contract owner only (not in the menu): login signed by the owner UP, service status, exception requests, revoke/reinstate, badge metadata, emergency stop. Every transaction is prepared by the backend and signed by the owner UP in the wallet; on mainnet `MAINNET` must be typed to confirm |
 
 - `js/app.js` router and pages; `js/admin.js` the admin page; `js/i18n.js` all texts (Italian and English); `js/up.js` wallet requests
-  (UP Browser Extension, or UP Wallet for Android through `js/wc.js`: WalletConnect, QR code, session kept until
-  "Disconnect"; not on the admin page, which is desktop only); `js/api.js` backend calls;
+  (UP Browser Extension; UP Wallet's extension and ChainIntegrate Account when they announce themselves, EIP-6963;
+  the phone apps through `js/wc.js`: WalletConnect, QR code, session kept until "Disconnect"; the admin page offers
+  the UP Browser Extension only); `js/api.js` backend calls;
   `js/theme.js` light/dark theme before the first paint.
 - The browser never calls an RPC node: on-chain reads go through the backend. Data from the network is always
   inserted as text, never as HTML.
