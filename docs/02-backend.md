@@ -200,12 +200,17 @@ Confermate:
 - Al riavvio gli enunciati a metà diventano `failed / INTERRUPTED`.
 - Monitoraggio con mail sullo schema del relayer di Cross_Chain (monitor separato ogni ora, sola lettura, mail solo
   quando cambia qualcosa, promemoria ogni 24 h), con:
-  - **A, problemi (mail immediata):** backend giù, RPC irraggiungibile o catena sbagliata, OCSP irraggiungibile nel
-    ricontrollo per 3 giorni, conio fallito, saldo attestatore basso, attestatore on-chain diverso o azzerato, backup
+  - **A, problemi (mail immediata):** backend giù, RPC irraggiungibile o catena sbagliata, OCSP del Ministero fermo
+    (vedi sotto), conio fallito, saldo attestatore basso, attestatore on-chain diverso o azzerato, backup
     fallito o vecchio, CA della CIE in scadenza entro 60 giorni;
   - **B, eventi (mail immediata):** richiesta di eccezione (con il comando per approvarla), certificato revocato con
     bollino invalidato, revoca/ripristino dell'owner, rinuncia di un titolare;
   - **C, riepilogo giornaliero:** solo numeri e indirizzi UP, mai dati personali.
+- **Servizio OCSP del Ministero (2026-12-27, chiesto dall'owner):** il monitor lo interroga ogni ora con un numero di
+  serie **casuale** (`backend/src/ocspProbe.js`), quindi senza dati di alcuna carta e anche se non ci sono bollini
+  attivi. Una mail di problema dopo due controlli falliti di seguito, con la causa (certificato HTTPS scaduto, tempo
+  scaduto, errore HTTP...); una mail `[OK] ... works again` appena torna a rispondere, anche se restano aperti altri
+  problemi. Il ricontrollo giornaliero dei bollini resta com'era.
 - SMTP: lo stesso account `no-reply@chainintegrate.it` del relayer; destinatario lo stesso del relayer, scritto solo
   nella configurazione sul server.
 

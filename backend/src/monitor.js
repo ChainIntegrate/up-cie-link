@@ -6,6 +6,7 @@
 //   node src/monitor.js              run once (schedule it hourly)
 //   node src/monitor.js --dry-run    print findings and summary, send nothing, do not touch the state
 //   node src/monitor.js --test-email send a test email
+//   node src/monitor.js --ocsp       is the Ministry's OCSP service working, and if not, why (sends nothing)
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,12 +16,22 @@ import { JsonRpcProvider, formatEther, parseEther } from "ethers";
 import { createBadgeReader } from "./chain.js";
 import { loadDeployment } from "./config.js";
 import { createMailer } from "./notify.js";
+import { OCSP_URL, diagnoseOcsp, loadIssuers, probeOcsp } from "./ocspProbe.js";
 import { createSigner, socketTransport } from "./signer.js";
 
 const HOUR = 3_600_000;
+const OCSP_ID = "ocsp_unavailable";
+const OCSP_FAILURES = 2; // consecutive hourly failures before an e-mail: a short interruption is not reported
+
+/** Hourly probe outcome merged into the monitor's state: { failures, since, okSince, reason }. */
+function nextOcspState(prev, probe, now) {
+  if (probe.ok) return { failures: 0, since: null, okSince: prev?.okSince ?? now, reason: null };
+  const failures = (prev?.failures ?? 0) + 1;
+  return { failures, since: prev?.since ?? now, okSince: failures < OCSP_FAILURES ? (prev?.okSince ?? null) : null, reason: probe.reason };
+}
 
 /** @returns {Promise<Array<{id: string, level: "problem"|"todo", text: string}>>} */
-export async function collectFindings({ cfg, provider, db, fetchHealth, fetchSignerStatus, now }) {
+export async function collectFindings({ cfg, provider, db, fetchHealth, fetchSignerStatus, ocsp = null, now }) {
   const findings = [];
   const add = (id, level, text) => findings.push({ id, level, text });
 
@@ -115,6 +126,11 @@ export async function collectFindings({ cfg, provider, db, fetchHealth, fetchSig
     }
   }
 
+  // Ministry's OCSP service, asked directly (ocspProbe.js)
+  if (ocsp?.failures >= OCSP_FAILURES) {
+    add(OCSP_ID, "problem", `the Ministry's OCSP service does not work since at least ${new Date(ocsp.since).toISOString().slice(0, 16)}Z: ${ocsp.reason}. New CIE verifications are refused; existing badges are not touched`);
+  }
+
   // database-side signals
   if (db) {
     const stuck = db.prepare("SELECT COUNT(*) n FROM notifications WHERE sent_at IS NULL AND ts < ?").get(now - 30 * 60_000).n;
@@ -124,7 +140,9 @@ export async function collectFindings({ cfg, provider, db, fetchHealth, fetchSig
       return row ? JSON.parse(row.value) : null;
     };
     const days = kv("ocsp_unavailable")?.days ?? 0;
-    if (days >= 3) add("ocsp_unavailable", "problem", `OCSP unreachable during the revocation recheck for ${days} days`);
+    // the daily recheck is up to 24 hours old: once the service answers again, only a later recheck counts
+    const outdated = ocsp?.okSince && (kv("revocation")?.at ?? 0) < ocsp.okSince;
+    if (days >= 3 && !outdated && !findings.some((f) => f.id === OCSP_ID)) add(OCSP_ID, "problem", `OCSP unreachable during the revocation recheck for ${days} days`);
 
     // UCL-06: the revocation recheck must run and give usable answers
     const validLinks = db.prepare("SELECT COUNT(*) n FROM links WHERE status = 'valid' AND expires_at > ?").get(now).n;
@@ -208,11 +226,11 @@ function render(findings) {
  * One monitor run. State (last findings, last email, last summary) lives in `stateFile`.
  * @returns {Promise<{findings, sent: string[]}>}
  */
-export async function runMonitor({ cfg, provider, db, fetchHealth, fetchSignerStatus, mailer, stateFile, now = Date.now(), dryRun = false }) {
-  const findings = await collectFindings({ cfg, provider, db, fetchHealth, fetchSignerStatus, now });
+export async function runMonitor({ cfg, provider, db, fetchHealth, fetchSignerStatus, probe, mailer, stateFile, now = Date.now(), dryRun = false }) {
   const state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")) : { ids: [], lastMail: 0, lastSummaryDay: null };
+  if (probe) state.ocsp = nextOcspState(state.ocsp, await probe(), now);
+  const findings = await collectFindings({ cfg, provider, db, fetchHealth, fetchSignerStatus, ocsp: state.ocsp, now });
   const ids = findings.map((f) => f.id).sort();
-  const changed = JSON.stringify(ids) !== JSON.stringify(state.ids);
   const sent = [];
   const label = `up-cie-link ${cfg.network}`;
 
@@ -231,6 +249,19 @@ export async function runMonitor({ cfg, provider, db, fetchHealth, fetchSignerSt
     }
   };
 
+  // The OCSP service is back: its own e-mail, whatever else is still open.
+  if (state.ocsp?.failures === 0 && state.ids.includes(OCSP_ID) && !ids.includes(OCSP_ID)) {
+    const rest = findings.length ? `\n\nStill open:\n\n${render(findings)}` : "\n\nNo other finding is open.";
+    const back = await send(
+      `[OK] ${label}: the Ministry's OCSP service works again`,
+      `The Ministero dell'Interno OCSP service answered correctly at ${new Date(now).toISOString().slice(0, 16)}Z. New CIE verifications are possible again. The next daily revocation recheck will check the existing badges.${rest}`,
+    );
+    if (back) state.ids = state.ids.filter((id) => id !== OCSP_ID);
+    else ids.push(OCSP_ID); // not sent: still recorded as open, so it is tried again at the next run
+    ids.sort();
+  }
+
+  const changed = JSON.stringify(ids) !== JSON.stringify(state.ids);
   let delivered = true;
   if (changed && ids.length > 0) {
     delivered = await send(`[PROBLEM] ${label}: ${findings.length} finding(s)`, render(findings));
@@ -275,6 +306,7 @@ export function monitorConfig(env = process.env) {
     dbPath: env.DB_PATH,
     backupDir: env.BACKUP_DIR || null,
     trustDir: env.TRUST_DIR || fileURLToPath(new URL("../trust", import.meta.url)),
+    ocspUrl: env.OCSP_URL || OCSP_URL,
     attesterAddress,
     minAttesterBalance: parseEther(env.MIN_ATTESTER_BALANCE || "1"),
     digestHourUtc: Number(env.DIGEST_HOUR_UTC || 6),
@@ -309,6 +341,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`monitor: ${e.message}`);
     process.exit(2);
   }
+  const issuers = existsSync(cfg.trustDir) ? loadIssuers(cfg.trustDir) : [];
+  if (args.has("--ocsp")) {
+    console.log((await diagnoseOcsp({ issuers, url: cfg.ocspUrl })).join("\n"));
+    process.exit(0);
+  }
   const provider = new JsonRpcProvider(cfg.rpcUrl, cfg.deployment.chainId, { staticNetwork: true });
   const db = existsSync(cfg.dbPath) ? new Database(cfg.dbPath, { readonly: true, fileMustExist: true }) : null;
   const fetchHealth = async () => (await fetch(`http://127.0.0.1:${cfg.port}/api/health`, { signal: AbortSignal.timeout(10_000) })).json();
@@ -319,6 +356,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     db,
     fetchHealth,
     fetchSignerStatus: () => signer.status(),
+    probe: () => probeOcsp({ issuers, url: cfg.ocspUrl }),
     mailer,
     stateFile: cfg.stateFile,
     dryRun: args.has("--dry-run"),
