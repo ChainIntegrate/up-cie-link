@@ -587,7 +587,8 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.locator("#connectUpWallet").click();
     await page.locator("#wcQr").waitFor(); // the real QR library, loaded with Subresource Integrity
     assert.match(await page.locator("#wcQr").getAttribute("src"), /^data:image\/gif;base64,/);
-    assert.equal(await page.locator("#wcOpen").getAttribute("href"), "wc:pair-1@2?relay-protocol=irn&symKey=00");
+    assert.equal(await page.locator("#wcOpen").count(), 0, "on a computer there is no button to open the app");
+    assert.equal(await page.getByText("Apri UP Wallet", { exact: true }).count(), 0);
     assert.deepEqual(await page.evaluate(() => window.__wcNamespaces), {
       eip155: { chains: ["eip155:4201"], methods: ["personal_sign", "eth_sendTransaction"], events: ["accountsChanged", "chainChanged"] },
     });
@@ -633,6 +634,7 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.locator("#connectUpWallet").click();
     await page.locator("#wcQr").waitFor();
     const [openY, qrY] = await page.evaluate(() => ["#wcOpen", "#wcQr"].map((s) => document.querySelector(s).getBoundingClientRect().top));
+    assert.equal(await page.locator("#wcOpen").getAttribute("href"), "wc:pair-1@2?relay-protocol=irn&symKey=00");
     assert.ok(openY < qrY, "on a phone the open button comes before the QR code");
     await shot(page, "12-upwallet-phone");
     await page.locator("#wcCancel").click();
