@@ -130,6 +130,22 @@ controller e invia transazioni dalla UP. Per farlo la pagina deve includere il l
   questa sessione).
 - Informativa: va aggiunto Reown (vede indirizzo della UP, rete e IP durante la connessione).
 
+### 5.1 Wallet che si annunciano e ricerca per nome (richiesta del 2026-12-27)
+
+- **UP Wallet**: l'estensione per computer si annuncia alla pagina (EIP-6963, `it.chainintegrate.upwallet`) dopo che
+  l'utente ha collegato il sito dal suo pannello. Allora "UP Wallet" si collega direttamente e "UP Wallet sul
+  telefono" apre il QR. Senza annuncio "UP Wallet" apre il QR come prima: l'app Android si annuncia solo alla propria
+  pagina interna, quindi da un browser resta raggiungibile solo con WalletConnect.
+- **ChainIntegrate Account** (`it.chainintegrate.account`, estensione e app): il pulsante compare solo se si annuncia,
+  cioè quando il catalogo di `up-onboarding` comprenderà questo sito. Dentro l'app è l'unico pulsante. Finché il
+  catalogo non riconosce l'enunciato (formato proprio, non EIP-4361) la firma viene rifiutata: va aggiunto lì.
+- Sono accettati solo questi due identificativi; il nome mostrato è il nostro, mai quello annunciato. La pagina admin
+  continua a offrire solo l'estensione UP Browser.
+- **Verifica per nome**: `POST /api/profiles/search`, il backend interroga l'indice pubblico dei profili di LUKSO
+  (Envio, lo stesso di Cross_Chain). I nomi non sono unici: si sceglie sempre l'indirizzo da un elenco `nome#abcd`, e
+  il bollino si legge on-chain per quell'indirizzo. Ammessi anche `@nome` e `nome#abcd`.
+- **Testi**: condizioni e distribuzione di UP Wallet solo nelle note legali e nella guida, non sotto i pulsanti.
+
 ## 6. Pagina admin (decisione del 2026-10-14; A1-A5 e pulsante di emergenza confermati il 2026-10-15)
 
 Decisione: le operazioni dell'owner si fanno da una pagina admin che funziona **solo se la UP collegata è quella di

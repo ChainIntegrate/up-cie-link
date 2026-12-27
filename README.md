@@ -11,8 +11,8 @@ and marks the UP with a soulbound "verified" badge. **No name, tax code or card 
 
 1. The backend prepares a short **statement** containing the UP address, a one-time nonce and an expiry.
 2. The **UP signs** the statement (ERC-1271: the backend checks it with the UP's `isValidSignature`): with the UP
-   Browser extension on a computer or, on a phone, with LUKSO's Universal Profiles app or UP Wallet for Android
-   (WalletConnect).
+   Browser extension or UP Wallet's extension on a computer, or with LUKSO's Universal Profiles app or UP Wallet on a
+   phone (WalletConnect).
 3. The **CIE signs the same statement** with the holder's key on the chip, unlocked by the card PIN
    (today with the CieSign app; next with an Android app reading the card over NFC, whose channel stays disabled
    until the app ships).

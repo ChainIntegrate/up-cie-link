@@ -66,6 +66,11 @@ label.check input { margin-top: 4px; }
 .choice:has(input:checked) { border-color: var(--accent); }
 .choice input { margin-right: 8px; }
 
+button.result { display: block; width: 100%; text-align: left; font: inherit; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 8px; cursor: pointer; background: var(--raised); }
+button.result:hover, button.result:focus-visible { border-color: var(--accent); }
+button.result strong, button.result code { display: block; overflow-wrap: anywhere; }
+button.result code { font-size: 12.5px; margin-top: 4px; }
+
 .steps { list-style: none; padding: 0; margin: 0 0 20px; display: flex; gap: 6px; flex-wrap: wrap; }
 .steps li { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--chip); color: var(--text-dim); }
 .steps li.current { background: var(--accent); color: var(--accent-ink); }

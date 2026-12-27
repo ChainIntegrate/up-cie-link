@@ -3,7 +3,7 @@
 import { ApiError, api } from "./api.js";
 import { fill, h, shortAddr, storage } from "./dom.js";
 import { errorText, formatDate, getLang, setLang, t } from "./i18n.js";
-import { WalletError, connectUp, extensionWallet, renounce, signStatement } from "./up.js";
+import { WalletError, announcedWallet, connectUp, discoverWallets, extensionWallet, inAccountApp, onWalletAnnounced, renounce, signStatement } from "./up.js";
 import { viewAdmin } from "./admin.js";
 import { pairUpWallet, qrDataUrl, restoreUpWallet } from "./wc.js";
 
@@ -138,38 +138,52 @@ function viewStatic(titleKey, bodyKey, subtitle) {
 // upWallet: false on the admin page (desktop only, decision of 2026-10-26): there only the extension is offered
 function walletPanel(onConnected, { upWallet = true } = {}) {
   const box = h("div");
-  const usable = () => state.up && (upWallet || state.wallet?.kind !== "walletconnect");
+  const usable = () => state.up && (upWallet || state.wallet?.kind === "extension");
   const draw = (err) => {
     if (usable()) {
-      const wc = state.wallet?.kind === "walletconnect";
+      const named = state.wallet?.kind !== "extension";
       fill(box,
-        h("p", {}, `${t("connected")} `, h("code", { title: state.up }, state.up), wc ? ` (${t("viaWallet").replace("{name}", state.wallet.peerName)})` : ""),
-        wc ? h("div", { class: "actions" }, h("button", { type: "button", class: "btn secondary", id: "wcDisconnect", onclick: disconnect }, t("disconnect"))) : null,
+        h("p", {}, `${t("connected")} `, h("code", { title: state.up }, state.up), named ? ` (${t("viaWallet").replace("{name}", state.wallet.peerName)})` : ""),
+        named ? h("div", { class: "actions" }, h("button", { type: "button", class: "btn secondary", id: "wcDisconnect", onclick: disconnect }, t("disconnect"))) : null,
       );
       return;
     }
+    const account = upWallet ? announcedWallet("account") : null;
+    const accountButton = (cls) => h("button", { type: "button", class: cls, id: "connectAccount", onclick: () => connect(account) }, t("connectAccount"));
+    // inside the ChainIntegrate Account app the other wallets cannot be opened: only its own button
+    if (account && inAccountApp()) {
+      fill(box,
+        h("p", { class: "dim" }, t("connectAccountText")),
+        h("div", { class: "actions" }, accountButton("btn")),
+        err ? errorNotice(err) : null,
+      );
+      return;
+    }
+    const upw = upWallet ? announcedWallet("upWallet") : null; // the UP Wallet extension, once connected to this site
     const ext = extensionWallet();
     const wcOn = upWallet && Boolean(state.config.walletConnectProjectId);
     // without the extension UP Wallet is the main choice; on a phone the extension is not offered at all
-    const wcFirst = wcOn && !ext;
-    const phone = wcFirst && isPhone();
+    const wcFirst = wcOn && !ext && !upw && !account;
+    const phone = wcOn && !ext && isPhone();
     // LUKSO's app opens from a link on the same phone only: its QR code from a computer did not work (2026-10-27)
     const luksoApp = wcOn && isPhone();
     fill(box,
       h("p", { class: "dim" }, t("connectText")),
       h("div", { class: "actions" },
-        phone ? null : h("button", { type: "button", class: wcFirst ? "btn secondary" : "btn", onclick: () => connect(ext) }, t("connectExtension")),
+        phone ? null : h("button", { type: "button", class: ext || !upWallet ? "btn" : "btn secondary", onclick: () => connect(ext) }, t("connectExtension")),
         luksoApp
           ? h("button", { type: "button", class: phone ? "btn" : "btn secondary", id: "connectLuksoApp", onclick: () => pair("lukso") }, t("connectLuksoApp"))
           : null,
+        upw ? h("button", { type: "button", class: ext ? "btn secondary" : "btn", id: "connectUpWalletHere", onclick: () => connect(upw) }, t("connectUpWallet")) : null,
+        account ? accountButton(ext || upw ? "btn secondary" : "btn") : null,
         upWallet
-          ? h("button", { type: "button", class: wcFirst && !luksoApp ? "btn" : "btn secondary", id: "connectUpWallet", disabled: !wcOn, title: wcOn ? null : t("androidSoon"), onclick: () => pair("upwallet") }, t("connectAndroid"))
+          ? h("button", { type: "button", class: wcFirst && !luksoApp ? "btn" : "btn secondary", id: "connectUpWallet", disabled: !wcOn, title: wcOn ? null : t("androidSoon"), onclick: () => pair("upwallet") }, t(upw ? "connectUpWalletPhone" : "connectUpWallet"))
           : null,
       ),
-      ext || phone ? null : notice("warn", h("span", { html: t("noExtension") })),
+      ext || upw || account || phone ? null : notice("warn", h("span", { html: t("noExtension") })),
       luksoApp ? h("p", { class: "small dim", html: t("luksoAppHint") }) : null,
-      h("p", { class: "small dim" }, !upWallet ? t("adminDesktopOnly") : wcOn ? t("upWalletHint") : t("androidSoon")),
-      upWallet && wcOn ? h("p", { class: "small dim", html: t("upWalletGet") }) : null,
+      h("p", { class: "small dim" }, !upWallet ? t("adminDesktopOnly") : !wcOn ? t("androidSoon") : phone ? t("upWalletHintPhone") : upw ? t("upWalletHintHere") : t("upWalletHint")),
+      upWallet ? h("p", { class: "small dim", html: t("walletHelp") }) : null,
       err ? errorNotice(err) : null,
     );
   };
@@ -200,6 +214,7 @@ function walletPanel(onConnected, { upWallet = true } = {}) {
     pairWindow(app, (wallet) => connect(wallet));
   }
   draw();
+  onLeave(onWalletAnnounced(() => { if (!usable()) draw(); }));
   if (usable()) queueMicrotask(() => onConnected(state.up));
   return box;
 }
@@ -593,22 +608,48 @@ function badgeCard(b) {
 }
 
 function viewVerify(initial) {
-  const input = h("input", { type: "text", placeholder: t("verifyPlaceholder"), value: initial ?? "", spellcheck: "false", autocomplete: "off", "aria-label": t("verifyPlaceholder") });
+  const input = h("input", { type: "text", placeholder: t("verifyPlaceholder"), value: initial ?? "", spellcheck: "false", autocomplete: "off", "aria-label": t("verifyPlaceholder"), maxlength: "80" });
   const out = h("div");
-  const check = async (addr) => {
-    if (!isAddress(addr)) return out.replaceChildren(notice("err", t("invalidAddress")));
+  let run = 0; // only the last request draws
+  const loading = () => {
     out.replaceChildren(h("p", {}, h("span", { class: "spinner" }), " ", t("loading")));
+    return ++run;
+  };
+  const check = async (addr) => {
+    const mine = loading();
+    if (location.pathname !== `/verifica/${addr}`) history.replaceState(null, "", `/verifica/${addr}`);
     try {
-      out.replaceChildren(badgeCard(await api.badge(addr)));
+      const card = badgeCard(await api.badge(addr));
+      if (mine === run) out.replaceChildren(card);
     } catch (e) {
-      out.replaceChildren(errorNotice(e));
+      if (mine === run) out.replaceChildren(errorNotice(e));
+    }
+  };
+  // By name: names are chosen freely and are not unique, so the person always picks an address from a list, even
+  // when there is one result only.
+  const search = async (name) => {
+    const mine = loading();
+    try {
+      const { profiles } = await api.profiles(name);
+      if (mine !== run) return;
+      if (!profiles.length) return out.replaceChildren(notice("warn", t("nameNone")));
+      out.replaceChildren(h("section", { class: "panel", id: "nameResults" },
+        h("h2", {}, t("nameResultsTitle")),
+        h("p", { class: "small dim" }, t("nameWarning")),
+        profiles.map((p) => h("button", { type: "button", class: "result", "data-up": p.up, onclick: () => { input.value = p.up; check(p.up); } },
+          h("strong", {}, `${p.name}#${p.up.slice(2, 6).toLowerCase()}`), h("code", {}, p.up))),
+      ));
+    } catch (e) {
+      if (mine === run) out.replaceChildren(errorNotice(e));
     }
   };
   const form = h("form", { class: "panel", onsubmit: (e) => {
     e.preventDefault();
     const a = input.value.trim();
-    if (isAddress(a) && location.pathname !== `/verifica/${a}`) history.replaceState(null, "", `/verifica/${a}`);
-    check(a);
+    if (isAddress(a)) return check(a);
+    if (/^0x/i.test(a)) return out.replaceChildren(notice("err", t("invalidAddress")));
+    if (a.replace(/^@/, "").split("#")[0].trim().length < 2) return out.replaceChildren(notice("err", t("nameTooShort")));
+    search(a);
   } }, input, h("div", { class: "actions" }, h("button", { type: "submit", class: "btn" }, t("verifyButton"))));
   if (initial) check(initial);
   return h("div", {}, h("h1", {}, t("verifyTitle")), h("p", { class: "lead" }, t("verifyLead")), form, out);
@@ -708,6 +749,7 @@ function dataPanel(up) {
 // ---------------------------------------------------------------- start
 
 async function start() {
+  discoverWallets();
   setupToggles();
   setLang(getLang());
   renderChrome();

@@ -12,6 +12,7 @@ import { runIndexer } from "./indexer.js";
 import { createMailer, flushNotifications, notify } from "./notify.js";
 import { runCleanup, runRevocationCheck } from "./revocation.js";
 import { processInvalidations, reconcileMints } from "./mints.js";
+import { createProfileSearch } from "./profiles.js";
 import { createSerialQueue } from "./queue.js";
 import { checkSigner, createSigner, socketTransport } from "./signer.js";
 import { createSubjectRequests } from "./subject.js";
@@ -118,7 +119,7 @@ const healthInfo = () => ({
 const upChecker = createUpChecker(provider);
 const admin = createAdmin({ db, cfg, upChecker, chain: badge, minterAddress: () => signerState.address, healthInfo, metadataFile: cfg.metadataFile });
 const subject = createSubjectRequests({ db, cfg, upChecker });
-const app = createApp({ db, cfg, upChecker, cieFlow, badge, admin, subject, healthInfo });
+const app = createApp({ db, cfg, upChecker, cieFlow, badge, admin, subject, profiles: createProfileSearch(cfg.profileIndexUrl), healthInfo });
 
 // --- periodic jobs (errors are counted, never crash the process; codes only in the logs) ---
 const mailer = createMailer();

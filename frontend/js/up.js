@@ -1,6 +1,8 @@
 // Universal Profile through a wallet "connector" exposing an EIP-1193 request():
 //  - "extension": the UP Browser Extension (window.lukso; window.ethereum as a fallback);
-//  - "walletconnect": ChainIntegrate's UP Wallet for Android, through WalletConnect (wc.js).
+//  - "announced": a ChainIntegrate wallet that announces itself to the page (EIP-6963): the UP Wallet extension, and
+//    ChainIntegrate Account (its extension, or this site opened inside its Android app);
+//  - "walletconnect": an app on the phone, UP Wallet or LUKSO's, through WalletConnect (wc.js).
 // Only three things are asked of the wallet: the UP address, a signature of the statement, and the
 // renounce() transaction sent by the UP itself.
 
@@ -26,6 +28,47 @@ export function extensionWallet() {
   };
 }
 
+// EIP-6963. Only these two wallets are offered from their announcement: the page has a button of its own for each,
+// and any other wallet that announces itself is ignored. The name shown is ours, never the announced one.
+export const ANNOUNCED_WALLETS = { upWallet: "it.chainintegrate.upwallet", account: "it.chainintegrate.account" };
+const ANNOUNCED_NAMES = { upWallet: "UP Wallet", account: "ChainIntegrate Account" };
+const announced = new Map(); // rdns -> provider
+const announceListeners = new Set();
+
+/** Starts listening and asks the wallets to announce themselves (they may also do it later). */
+export function discoverWallets() {
+  window.addEventListener("eip6963:announceProvider", (e) => {
+    const { info, provider } = e.detail ?? {};
+    if (!Object.values(ANNOUNCED_WALLETS).includes(info?.rdns) || typeof provider?.request !== "function") return;
+    if (announced.get(info.rdns) === provider) return;
+    announced.set(info.rdns, provider);
+    for (const cb of [...announceListeners]) cb();
+  });
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+}
+
+/** Calls cb when a wallet announces itself; returns the function that stops it. */
+export function onWalletAnnounced(cb) {
+  announceListeners.add(cb);
+  return () => announceListeners.delete(cb);
+}
+
+/** The announced wallet ("upWallet" or "account"), or null when it has not announced itself. */
+export function announcedWallet(which) {
+  const p = announced.get(ANNOUNCED_WALLETS[which]);
+  if (!p) return null;
+  return {
+    kind: "announced",
+    peerName: ANNOUNCED_NAMES[which],
+    request: (args) => p.request(args),
+    onAccountsChanged: (cb) => p.on?.("accountsChanged", cb),
+    disconnect: async () => {},
+  };
+}
+
+/** This site opened inside the ChainIntegrate Account app: no other wallet can be reached from there. */
+export const inAccountApp = () => Boolean(window.ChainIntegrateAccountApp) && announced.has(ANNOUNCED_WALLETS.account);
+
 const wrap = async (fn) => {
   try {
     return await fn();
@@ -38,7 +81,7 @@ const wrap = async (fn) => {
 
 const isAddr = (a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a);
 
-/** Asks the extension for the UP and makes sure it is on the expected chain. */
+/** Asks the wallet for the UP and makes sure it is on the expected chain. */
 export async function connectUp(p, chainId) {
   if (!p) throw new WalletError("NO_EXTENSION");
   return wrap(async () => {

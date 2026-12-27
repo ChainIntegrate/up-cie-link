@@ -2,8 +2,8 @@
 // Strings used with { html } may contain markup and must stay static.
 import { storage } from "./dom.js";
 
-const PRIVACY_DATE_IT = "27 ottobre 2026";
-const PRIVACY_DATE_EN = "27 October 2026";
+const PRIVACY_DATE_IT = "27 dicembre 2026";
+const PRIVACY_DATE_EN = "27 December 2026";
 const CONTACTS_IT = `e-mail <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a>, <a href="https://t.me/Simone_1977_2" target="_blank" rel="noopener">Telegram</a> oppure una segnalazione su <a href="https://github.com/ChainIntegrate/up-cie-link/issues" target="_blank" rel="noopener">GitHub</a>`;
 const CONTACTS_EN = `e-mail <a href="mailto:info@chainintegrate.it">info@chainintegrate.it</a>, <a href="https://t.me/Simone_1977_2" target="_blank" rel="noopener">Telegram</a> or an issue on <a href="https://github.com/ChainIntegrate/up-cie-link/issues" target="_blank" rel="noopener">GitHub</a>`;
 
@@ -33,7 +33,7 @@ const T = {
     homeVerify: "Verifica una UP",
     howTitle: "Come funziona",
     how: `<ol>
-      <li>Colleghi la Universal Profile (estensione UP Browser sul computer, app Universal Profiles o UP Wallet sul telefono) e la UP firma un enunciato che contiene il suo indirizzo.</li>
+      <li>Colleghi la Universal Profile (con l'estensione UP Browser, l'app Universal Profiles o UP Wallet) e la UP firma un enunciato che contiene il suo indirizzo.</li>
       <li>Firmi lo stesso enunciato con la CIE (CieSign, lettore e PIN); poi carichi qui il file firmato.</li>
       <li>Il servizio controlla firma, certificato e revoca della carta; se tutto è valido conia il bollino sulla tua UP.</li>
     </ol>`,
@@ -46,7 +46,7 @@ const T = {
     needTitle: "Cosa ti serve",
     need: `<ul>
       <li>La CIE con il PIN e un lettore (NFC o USB) con <strong>CieSign</strong>.</li>
-      <li>La tua Universal Profile nell'estensione <strong>UP Browser</strong>, nell'app <strong>Universal Profiles</strong> di LUKSO oppure in <strong>UP Wallet</strong> per Android; il controller deve avere il permesso di firma (SIGN).</li>
+      <li>La tua Universal Profile nell'estensione <strong>UP Browser</strong>, nell'app <strong>Universal Profiles</strong> di LUKSO oppure in <strong>UP Wallet</strong>; il controller deve avere il permesso di firma (SIGN).</li>
       <li>Circa 10 minuti: l'enunciato vale 15 minuti.</li>
     </ul>
     <p><a href="/guida" data-link>Leggi la guida completa</a></p>`,
@@ -65,10 +65,15 @@ const T = {
     connectTitle: "1 · Collega la Universal Profile",
     connectText: "Scegli il wallet con cui collegare la tua Universal Profile.",
     connectExtension: "Estensione UP Browser",
-    connectAndroid: "UP Wallet per Android",
-    androidSoon: "La connessione con UP Wallet per Android (WalletConnect) non è attiva su questo server.",
-    upWalletHint: "UP Wallet per Android: inquadri un QR con l'app (oppure, sul telefono, apri l'app con un tocco) e confermi lì ogni firma.",
-    upWalletGet: `Non hai l'app? È un prototipo open source di ChainIntegrate, fuori dal Play Store, da usare a tuo rischio: si scarica dalle <a href="https://github.com/ChainIntegrate/up-wallet-android/releases" target="_blank" rel="noopener">release su GitHub</a> e si prepara con la <a href="https://crosschain-lukso.chainintegrate.it/up-crosschain-guide.html" target="_blank" rel="noopener">guida cross-chain</a> (sezione "Strumenti").`,
+    connectUpWallet: "UP Wallet",
+    connectUpWalletPhone: "UP Wallet sul telefono",
+    connectAccount: "ChainIntegrate Account",
+    connectAccountText: "Collega il tuo ChainIntegrate Account: confermi ogni richiesta nell'app.",
+    androidSoon: "La connessione con le app sul telefono (WalletConnect) non è attiva su questo server.",
+    upWalletHint: "UP Wallet: inquadri un QR con l'app sul telefono. Se hai l'estensione su questo computer, aprila su questa pagina e premi \"Collega il sito della scheda attiva\": il pulsante userà quella.",
+    upWalletHintHere: "UP Wallet si apre su questo computer e lì confermi ogni firma. Per usare l'app scegli \"UP Wallet sul telefono\" e inquadra il QR.",
+    upWalletHintPhone: "UP Wallet si apre con un tocco e lì confermi ogni firma.",
+    walletHelp: `Non hai ancora un wallet? <a href="/guida" data-link>Leggi la guida</a>.`,
     adminDesktopOnly: "La pagina admin si usa solo dal computer, con l'estensione UP Browser.",
     viaWallet: "con {name}",
     connectLuksoApp: "App Universal Profiles (LUKSO)",
@@ -142,7 +147,11 @@ const T = {
     // verify
     verifyTitle: "Verifica il bollino di una UP",
     verifyLead: "Chiunque può controllare lo stato del bollino di una Universal Profile. I dati sono letti dalla blockchain.",
-    verifyPlaceholder: "Indirizzo della UP (0x…)",
+    verifyPlaceholder: "Nome o indirizzo della UP (0x…)",
+    nameTooShort: "Scrivi almeno due lettere del nome, oppure l'indirizzo completo.",
+    nameNone: "Nessuna UP trovata con questo nome. Controlla come è scritto, oppure usa l'indirizzo.",
+    nameResultsTitle: "Scegli la UP",
+    nameWarning: "Chiunque può dare alla propria UP qualsiasi nome, anche uguale a quello di un altro. Prima di fidarti controlla che l'indirizzo sia quello giusto.",
     verifyButton: "Verifica",
     invalidAddress: "Indirizzo non valido.",
     stateValid: "Bollino valido",
@@ -314,10 +323,12 @@ const T = {
       WC_FAILED: "Collegamento con l'app non riuscito. Riprova.",
       WC_LOAD_FAILED: "Non riesco a caricare il codice di collegamento. Ricarica la pagina e riprova.",
       WC_WRONG_CHAIN: "L'app è su un'altra rete: nell'app scegli la rete LUKSO di questo servizio e riprova.",
-      WALLET_ERROR: "L'estensione UP Browser ha restituito un errore.",
+      INVALID_NAME: "Nome non valido. Scrivi il nome della UP, anche nella forma nome#abcd, oppure l'indirizzo.",
+      NAME_SEARCH_FAILED: "La ricerca per nome non risponde. Riprova più tardi, oppure usa l'indirizzo.",
+      WALLET_ERROR: "Il wallet ha restituito un errore.",
       NO_EXTENSION: "Estensione UP Browser non trovata.",
-      NO_ACCOUNT: "Nessuna UP selezionata nell'estensione.",
-      WRONG_CHAIN: "L'estensione è su un'altra rete: passa alla rete indicata in alto.",
+      NO_ACCOUNT: "Nessuna UP selezionata nel wallet.",
+      WRONG_CHAIN: "Il wallet è su un'altra rete: scegli la rete LUKSO di questo servizio e riprova.",
       DEFAULT: "Errore imprevisto. Riprova; se continua, contatta ChainIntegrate.",
     },
 
@@ -351,9 +362,10 @@ const T = {
       <ul>
         <li><strong>Servizio OCSP del Ministero dell'Interno</strong> (ocsp.cie.interno.gov.it): il nostro server chiede se il certificato della tua carta è revocato, alla verifica e poi ogni giorno. Riceve il numero di serie del certificato e l'IP del nostro server, non il tuo; poiché il Ministero sa a chi appartiene ogni certificato, può dedurre che la tua carta è collegata a questo servizio.</li>
         <li><strong>Nodo della blockchain LUKSO</strong> (un nodo di ChainIntegrate): il nostro server legge lo stato dei bollini e invia le transazioni. Vede gli indirizzi delle UP.</li>
-        <li><strong>Estensione UP Browser</strong> (LUKSO): firma l'enunciato e la rinuncia con la tua UP, nel tuo browser.</li>
+        <li><strong>Il wallet che scegli</strong> (estensione UP Browser di LUKSO, UP Wallet o ChainIntegrate Account): firma l'enunciato e la rinuncia con la tua UP, sul tuo dispositivo.</li>
+        <li><strong>Indice pubblico dei profili di LUKSO</strong> (Envio), solo se nella pagina Verifica cerchi una UP per nome: la ricerca la fa il nostro server. L'indice riceve il nome cercato e l'IP del nostro server, non il tuo. Il nome resta al massimo un minuto nella memoria del server e non viene salvato.</li>
         <li><strong>Aruba S.p.A.</strong> (Italia), fornitore che tratta i dati per nostro conto: il server su cui gira il servizio (database, registri, copie di sicurezza cifrate), l'invio delle e-mail di avviso a ChainIntegrate e la casella e-mail di ChainIntegrate.</li>
-        <li><strong>WalletConnect (Reown, Inc.)</strong>, solo se colleghi un'app sul telefono (UP Wallet per Android o l'app Universal Profiles di LUKSO): le richieste tra questa pagina e l'app passano dai suoi server (relay). Vede l'indirizzo della UP, la rete, l'IP e i dati tecnici della sessione; il contenuto delle richieste (testo da firmare, transazioni) è cifrato tra la pagina e l'app. Nessuna statistica d'uso viene inviata a Reown. Reown ha sede negli Stati Uniti: questi dati possono essere trattati fuori dall'Unione Europea. Secondo la sua <a href="https://reown.com/privacy-policy" target="_blank" rel="noopener">informativa</a>, i trasferimenti fuori dallo Spazio economico europeo avvengono con i meccanismi di trasferimento previsti dalla legge. Se non vuoi, usa l'estensione UP Browser.</li>
+        <li><strong>WalletConnect (Reown, Inc.)</strong>, solo se colleghi un'app sul telefono (UP Wallet o l'app Universal Profiles di LUKSO): le richieste tra questa pagina e l'app passano dai suoi server (relay). Vede l'indirizzo della UP, la rete, l'IP e i dati tecnici della sessione; il contenuto delle richieste (testo da firmare, transazioni) è cifrato tra la pagina e l'app. Nessuna statistica d'uso viene inviata a Reown. Reown ha sede negli Stati Uniti: questi dati possono essere trattati fuori dall'Unione Europea. Secondo la sua <a href="https://reown.com/privacy-policy" target="_blank" rel="noopener">informativa</a>, i trasferimenti fuori dallo Spazio economico europeo avvengono con i meccanismi di trasferimento previsti dalla legge. Se non vuoi, usa un'estensione sul computer.</li>
         <li><strong>Chiunque legga la blockchain</strong>: vede il bollino delle UP. Se sposti la UP principale (migrazione), le due operazioni avvengono a breve distanza e possono far capire che le due UP sono della stessa persona.</li>
         <li><strong>Avvisi a ChainIntegrate</strong>: per i problemi del servizio e gli eventi importanti (per esempio una richiesta di eccezione) riceviamo una e-mail con l'indirizzo della UP, mai dati della carta.</li>
       </ul>
@@ -376,7 +388,7 @@ const T = {
           <ul>
             <li>sul telefono, l'app <strong>Universal Profiles</strong>, l'app ufficiale di LUKSO per iPhone e Android (<a href="https://apps.apple.com/app/id6702018631" target="_blank" rel="noopener">App Store</a>, <a href="https://play.google.com/store/apps/details?id=io.universaleverything.universalprofiles" target="_blank" rel="noopener">Play Store</a>): dalla pagina Collega del telefono la apri con un tocco. Se la tua UP è nell'estensione, puoi esportarla nell'app;</li>
             <li>l'estensione <strong>UP Browser</strong> di LUKSO, sul computer (<a href="https://chromewebstore.google.com/detail/universal-profiles/abpickdkkbnbcoepogfhkhennhfhehfn" target="_blank" rel="noopener">Chrome Web Store</a>);</li>
-            <li>in alternativa, l'app <strong>UP Wallet</strong> per Android: dal telefono la apri con un tocco, dal computer inquadri un QR. È un prototipo open source di ChainIntegrate, nato come wallet del manutentore: non è sul Play Store e si usa a proprio rischio, con piccoli importi. Si scarica dalle <a href="https://github.com/ChainIntegrate/up-wallet-android/releases" target="_blank" rel="noopener">release su GitHub</a> (file <code>.apk</code>); per installarla e autorizzare la chiave del telefono sulla tua UP segui la <a href="https://crosschain-lukso.chainintegrate.it/up-crosschain-guide.html" target="_blank" rel="noopener">guida cross-chain</a>, sezione "Strumenti". Serve un controller di amministrazione della UP usabile da un computer (per esempio in MetaMask). Se non ti è chiaro, usa l'estensione.</li>
+            <li>in alternativa <strong>UP Wallet</strong>, di ChainIntegrate, con l'<a href="https://github.com/ChainIntegrate/up-wallet-android/releases" target="_blank" rel="noopener">app per Android</a> o l'<a href="https://github.com/ChainIntegrate/up-wallet-extension/releases" target="_blank" rel="noopener">estensione per il computer</a>. L'app si apre con un tocco dal telefono, o inquadrando un QR dal computer; l'estensione si apre su questa pagina con "Collega il sito della scheda attiva". Per installare l'app e autorizzare la chiave sulla tua UP segui la <a href="https://crosschain-lukso.chainintegrate.it/up-crosschain-guide.html" target="_blank" rel="noopener">guida cross-chain</a>, sezione "Strumenti": serve un controller di amministrazione della UP usabile da un computer (per esempio in MetaMask). Le istruzioni per l'estensione sono nella sua pagina su GitHub. Prima leggi le condizioni nelle <a href="/note-legali" data-link>note legali</a>.</li>
           </ul>
           Il controller che usi deve avere il permesso di firma (SIGN) sulla UP.</li>
         <li>Circa 10 minuti. Non servono LYX: il conio del bollino lo paga il servizio.</li>
@@ -394,7 +406,7 @@ const T = {
       <p>Se il tempo scade, ricomincia: serve un nuovo enunciato.</p>
 
       <h2>3 · Verificare una UP</h2>
-      <p>Nella pagina <a href="/verifica" data-link>Verifica</a> chiunque può inserire l'indirizzo di una UP e leggere dalla blockchain lo stato del suo bollino, senza collegare nulla. Puoi anche condividere il link diretto alla verifica della tua UP.</p>
+      <p>Nella pagina <a href="/verifica" data-link>Verifica</a> chiunque può inserire il nome o l'indirizzo di una UP e leggere dalla blockchain lo stato del suo bollino, senza collegare nulla. I nomi non sono unici: cercando per nome scegli la UP da un elenco e controlli l'indirizzo. Puoi anche condividere il link diretto alla verifica della tua UP.</p>
       <ul>
         <li><strong>Valido</strong>: la UP ha un bollino in corso di validità. Vedi la data di verifica, la scadenza e se è la UP principale della persona.</li>
         <li><strong>Scaduto</strong>: è passata la data di scadenza. Si rinnova con una carta valida.</li>
@@ -452,8 +464,11 @@ const T = {
       </ul>
       <h2>Servizio sperimentale</h2>
       <p>Il servizio è in prova e viene fornito così com'è, senza garanzie. ChainIntegrate può revocare un bollino in caso di abuso. Il codice è pubblico con licenza Apache-2.0.</p>
+      <h2>I wallet</h2>
+      <p>Il wallet con cui colleghi la UP è un programma separato da questo servizio, con le proprie condizioni. L'estensione UP Browser e l'app Universal Profiles sono di LUKSO.</p>
+      <p>UP Wallet è un progetto open source di ChainIntegrate, sperimentale e fornito senza garanzie. La sua chiave può spostare i fondi della UP nei limiti dei permessi che le dai: usalo solo se sai come funzionano, e con piccoli importi. Oggi l'app e l'estensione si scaricano dalle pagine del progetto su GitHub; in futuro potrebbero essere distribuite anche dagli store.</p>
       <h2>Componenti di terzi</h2>
-      <p>Solo per il collegamento con UP Wallet, la pagina carica due componenti di terzi, non modificati: il client WalletConnect di Reown, Inc., con la <a href="/vendor/WALLETCONNECT-LICENSE.md" target="_blank" rel="noopener">WalletConnect Community License</a> (Portions © 2025 Reown, Inc. All Rights Reserved), e qrcode-generator di Kazuhiko Arase (licenza MIT). Elenco completo dei pacchetti inclusi e delle loro licenze: <a href="https://github.com/ChainIntegrate/up-cie-link/tree/main/frontend/vendor" target="_blank" rel="noopener">frontend/vendor</a>.</p>`,
+      <p>Solo per il collegamento con un'app sul telefono, la pagina carica due componenti di terzi, non modificati: il client WalletConnect di Reown, Inc., con la <a href="/vendor/WALLETCONNECT-LICENSE.md" target="_blank" rel="noopener">WalletConnect Community License</a> (Portions © 2025 Reown, Inc. All Rights Reserved), e qrcode-generator di Kazuhiko Arase (licenza MIT). Elenco completo dei pacchetti inclusi e delle loro licenze: <a href="https://github.com/ChainIntegrate/up-cie-link/tree/main/frontend/vendor" target="_blank" rel="noopener">frontend/vendor</a>.</p>`,
   },
 
   en: {
@@ -477,7 +492,7 @@ const T = {
     homeVerify: "Verify a UP",
     howTitle: "How it works",
     how: `<ol>
-      <li>You connect your Universal Profile (UP Browser extension on a computer, Universal Profiles app or UP Wallet on a phone), and the UP signs a statement containing its address.</li>
+      <li>You connect your Universal Profile (with the UP Browser extension, the Universal Profiles app or UP Wallet), and the UP signs a statement containing its address.</li>
       <li>You sign the same statement with your CIE (CieSign, card reader and PIN), then upload the signed file here.</li>
       <li>The service checks the signature, the certificate and its revocation; if everything is valid it mints the badge to your UP.</li>
     </ol>`,
@@ -490,7 +505,7 @@ const T = {
     needTitle: "What you need",
     need: `<ul>
       <li>Your CIE with its PIN and a reader (NFC or USB) with <strong>CieSign</strong>.</li>
-      <li>Your Universal Profile in the <strong>UP Browser</strong> extension, in LUKSO's <strong>Universal Profiles</strong> app or in <strong>UP Wallet</strong> for Android; the controller needs the SIGN permission.</li>
+      <li>Your Universal Profile in the <strong>UP Browser</strong> extension, in LUKSO's <strong>Universal Profiles</strong> app or in <strong>UP Wallet</strong>; the controller needs the SIGN permission.</li>
       <li>About 10 minutes: the statement is valid for 15 minutes.</li>
     </ul>
     <p><a href="/guida" data-link>Read the full guide</a></p>`,
@@ -508,10 +523,15 @@ const T = {
     connectTitle: "1 · Connect your Universal Profile",
     connectText: "Choose the wallet to connect your Universal Profile with.",
     connectExtension: "UP Browser extension",
-    connectAndroid: "UP Wallet for Android",
-    androidSoon: "Connecting with UP Wallet for Android (WalletConnect) is not active on this server.",
-    upWalletHint: "UP Wallet for Android: scan a QR code with the app (or, on the phone, open the app with a tap) and confirm every signature there.",
-    upWalletGet: `No app yet? It is an open-source prototype by ChainIntegrate, outside the Play Store, to use at your own risk: download it from the <a href="https://github.com/ChainIntegrate/up-wallet-android/releases" target="_blank" rel="noopener">GitHub releases</a> and set it up with the <a href="https://crosschain-lukso.chainintegrate.it/up-crosschain-guide.html" target="_blank" rel="noopener">cross-chain guide</a> ("Tools" section).`,
+    connectUpWallet: "UP Wallet",
+    connectUpWalletPhone: "UP Wallet on the phone",
+    connectAccount: "ChainIntegrate Account",
+    connectAccountText: "Connect your ChainIntegrate Account: you confirm every request in the app.",
+    androidSoon: "Connecting with the phone apps (WalletConnect) is not active on this server.",
+    upWalletHint: "UP Wallet: scan a QR code with the app on your phone. If you have the extension on this computer, open it on this page and press \"Connect the active tab's site\": the button will use that.",
+    upWalletHintHere: "UP Wallet opens on this computer, and you confirm every signature there. To use the app, choose \"UP Wallet on the phone\" and scan the QR code.",
+    upWalletHintPhone: "UP Wallet opens with a tap, and you confirm every signature there.",
+    walletHelp: `No wallet yet? <a href="/guida" data-link>Read the guide</a>.`,
     adminDesktopOnly: "The admin page is used only from a computer, with the UP Browser extension.",
     viaWallet: "with {name}",
     connectLuksoApp: "Universal Profiles app (LUKSO)",
@@ -584,7 +604,11 @@ const T = {
 
     verifyTitle: "Verify the badge of a UP",
     verifyLead: "Anyone can check the badge status of a Universal Profile. The data is read from the blockchain.",
-    verifyPlaceholder: "UP address (0x…)",
+    verifyPlaceholder: "Name or address of the UP (0x…)",
+    nameTooShort: "Write at least two letters of the name, or the full address.",
+    nameNone: "No UP found with this name. Check the spelling, or use the address.",
+    nameResultsTitle: "Choose the UP",
+    nameWarning: "Anyone can give their UP any name, even one already used by someone else. Before you rely on it, check that the address is the right one.",
     verifyButton: "Verify",
     invalidAddress: "Invalid address.",
     stateValid: "Valid badge",
@@ -752,10 +776,12 @@ const T = {
       WC_FAILED: "Connecting the app failed. Try again.",
       WC_LOAD_FAILED: "The connection code cannot be loaded. Reload the page and try again.",
       WC_WRONG_CHAIN: "The app is on another network: choose this service's LUKSO network in the app and try again.",
-      WALLET_ERROR: "The UP Browser extension returned an error.",
+      INVALID_NAME: "Invalid name. Write the UP's name, also as name#abcd, or the address.",
+      NAME_SEARCH_FAILED: "The search by name is not answering. Try again later, or use the address.",
+      WALLET_ERROR: "The wallet returned an error.",
       NO_EXTENSION: "UP Browser extension not found.",
-      NO_ACCOUNT: "No UP selected in the extension.",
-      WRONG_CHAIN: "The extension is on another network: switch to the network shown at the top.",
+      NO_ACCOUNT: "No UP selected in the wallet.",
+      WRONG_CHAIN: "The wallet is on another network: choose this service's LUKSO network and try again.",
       DEFAULT: "Unexpected error. Try again; if it persists, contact ChainIntegrate.",
     },
 
@@ -788,9 +814,10 @@ const T = {
       <ul>
         <li><strong>OCSP service of the Italian Ministry of the Interior</strong> (ocsp.cie.interno.gov.it): our server asks whether your card's certificate is revoked, at the check and then daily. It receives the certificate's serial number and our server's IP, not yours; since the Ministry knows whom each certificate belongs to, it can infer that your card is linked to this service.</li>
         <li><strong>LUKSO blockchain node</strong> (a ChainIntegrate node): our server reads the badges and sends the transactions. It sees the UP addresses.</li>
-        <li><strong>UP Browser extension</strong> (LUKSO): signs the statement and the renunciation with your UP, in your browser.</li>
+        <li><strong>The wallet you choose</strong> (LUKSO's UP Browser extension, UP Wallet or ChainIntegrate Account): signs the statement and the renunciation with your UP, on your device.</li>
+        <li><strong>LUKSO's public profile index</strong> (Envio), only if you search a UP by name on the Verify page: our server does the search. The index receives the name and our server's IP, not yours. The name stays in the server's memory for a minute at most and is not stored.</li>
         <li><strong>Aruba S.p.A.</strong> (Italy), a provider processing data on our behalf: the server the service runs on (database, logs, encrypted backups), the alert e-mails sent to ChainIntegrate and ChainIntegrate's mailbox.</li>
-        <li><strong>WalletConnect (Reown, Inc.)</strong>, only if you connect a phone app (UP Wallet for Android or LUKSO's Universal Profiles app): requests between this page and the app go through its servers (relay). It sees the UP address, the network, the IP and the session's technical data; the content of the requests (text to sign, transactions) is encrypted between the page and the app. No usage statistics are sent to Reown. Reown is based in the United States: this data may be processed outside the European Union. According to its <a href="https://reown.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a>, transfers outside the European Economic Area use the lawful transfer mechanisms provided by law. If you do not want that, use the UP Browser extension.</li>
+        <li><strong>WalletConnect (Reown, Inc.)</strong>, only if you connect a phone app (UP Wallet or LUKSO's Universal Profiles app): requests between this page and the app go through its servers (relay). It sees the UP address, the network, the IP and the session's technical data; the content of the requests (text to sign, transactions) is encrypted between the page and the app. No usage statistics are sent to Reown. Reown is based in the United States: this data may be processed outside the European Union. According to its <a href="https://reown.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a>, transfers outside the European Economic Area use the lawful transfer mechanisms provided by law. If you do not want that, use an extension on a computer.</li>
         <li><strong>Anyone reading the blockchain</strong>: sees the badges of the UPs. If you move your primary UP (migration), the two operations happen close together and may reveal that both UPs belong to the same person.</li>
         <li><strong>Alerts to ChainIntegrate</strong>: for service problems and notable events (for example an exception request) we receive an e-mail with the UP address, never card data.</li>
       </ul>
@@ -812,7 +839,7 @@ const T = {
           <ul>
             <li>on a phone, the <strong>Universal Profiles</strong> app, LUKSO's official app for iPhone and Android (<a href="https://apps.apple.com/app/id6702018631" target="_blank" rel="noopener">App Store</a>, <a href="https://play.google.com/store/apps/details?id=io.universaleverything.universalprofiles" target="_blank" rel="noopener">Play Store</a>): from the Link page on the phone it opens with a tap. If your UP is in the extension, you can export it to the app;</li>
             <li>LUKSO's <strong>UP Browser</strong> extension, on a computer (<a href="https://chromewebstore.google.com/detail/universal-profiles/abpickdkkbnbcoepogfhkhennhfhehfn" target="_blank" rel="noopener">Chrome Web Store</a>);</li>
-            <li>alternatively, the <strong>UP Wallet</strong> app for Android: on the phone you open it with a tap, from a computer you scan a QR code. It is an open-source prototype by ChainIntegrate, born as the maintainer's wallet: it is not on the Play Store and you use it at your own risk, with small amounts. Download it from the <a href="https://github.com/ChainIntegrate/up-wallet-android/releases" target="_blank" rel="noopener">GitHub releases</a> (<code>.apk</code> file); to install it and authorize the phone key on your UP, follow the <a href="https://crosschain-lukso.chainintegrate.it/up-crosschain-guide.html" target="_blank" rel="noopener">cross-chain guide</a>, "Tools" section. You need an admin controller of the UP usable from a computer (for example in MetaMask). If this is unclear, use the extension.</li>
+            <li>alternatively <strong>UP Wallet</strong>, by ChainIntegrate, as an <a href="https://github.com/ChainIntegrate/up-wallet-android/releases" target="_blank" rel="noopener">Android app</a> or a <a href="https://github.com/ChainIntegrate/up-wallet-extension/releases" target="_blank" rel="noopener">computer extension</a>. The app opens with a tap on the phone, or by scanning a QR code from a computer; the extension is opened on this page with "Connect the active tab's site". To install the app and authorize the key on your UP, follow the <a href="https://crosschain-lukso.chainintegrate.it/up-crosschain-guide.html" target="_blank" rel="noopener">cross-chain guide</a>, "Tools" section: you need an admin controller of the UP usable from a computer (for example in MetaMask). The extension's instructions are on its GitHub page. First read the conditions in the <a href="/note-legali" data-link>legal notes</a>.</li>
           </ul>
           The controller you use needs the SIGN permission on the UP.</li>
         <li>About 10 minutes. No LYX needed: the service pays for minting the badge.</li>
@@ -830,7 +857,7 @@ const T = {
       <p>If time runs out, start again: a new statement is needed.</p>
 
       <h2>3 · Verifying a UP</h2>
-      <p>On the <a href="/verifica" data-link>Verify</a> page anyone can enter a UP address and read the state of its badge from the blockchain, without connecting anything. You can also share the direct link to the verification of your UP.</p>
+      <p>On the <a href="/verifica" data-link>Verify</a> page anyone can enter the name or address of a UP and read the state of its badge from the blockchain, without connecting anything. Names are not unique: when you search by name you choose the UP from a list and check its address. You can also share the direct link to the verification of your UP.</p>
       <ul>
         <li><strong>Valid</strong>: the UP has a badge in force. You see the verification date, the expiry and whether it is the person's primary UP.</li>
         <li><strong>Expired</strong>: the expiry date has passed. Renew it with a valid card.</li>
@@ -887,8 +914,11 @@ const T = {
       </ul>
       <h2>Experimental service</h2>
       <p>The service is in testing and provided as is, without warranties. ChainIntegrate may revoke a badge in case of abuse. The code is public under the Apache-2.0 licence.</p>
+      <h2>Wallets</h2>
+      <p>The wallet you connect your UP with is a program separate from this service, with its own conditions. The UP Browser extension and the Universal Profiles app are LUKSO's.</p>
+      <p>UP Wallet is an open-source project by ChainIntegrate, experimental and provided without warranties. Its key can move the UP's funds within the permissions you give it: use it only if you know how they work, and with small amounts. Today the app and the extension are downloaded from the project's pages on GitHub; in the future they may also be distributed through the stores.</p>
       <h2>Third-party components</h2>
-      <p>Only for the UP Wallet connection, the page loads two unmodified third-party components: the WalletConnect client of Reown, Inc., under the <a href="/vendor/WALLETCONNECT-LICENSE.md" target="_blank" rel="noopener">WalletConnect Community License</a> (Portions © 2025 Reown, Inc. All Rights Reserved), and qrcode-generator by Kazuhiko Arase (MIT licence). Full list of the bundled packages and their licences: <a href="https://github.com/ChainIntegrate/up-cie-link/tree/main/frontend/vendor" target="_blank" rel="noopener">frontend/vendor</a>.</p>`,
+      <p>Only for the connection with a phone app, the page loads two unmodified third-party components: the WalletConnect client of Reown, Inc., under the <a href="/vendor/WALLETCONNECT-LICENSE.md" target="_blank" rel="noopener">WalletConnect Community License</a> (Portions © 2025 Reown, Inc. All Rights Reserved), and qrcode-generator by Kazuhiko Arase (MIT licence). Full list of the bundled packages and their licences: <a href="https://github.com/ChainIntegrate/up-cie-link/tree/main/frontend/vendor" target="_blank" rel="noopener">frontend/vendor</a>.</p>`,
   },
 };
 
