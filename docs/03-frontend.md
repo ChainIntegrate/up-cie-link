@@ -145,7 +145,8 @@ controller e invia transazioni dalla UP. Per farlo la pagina deve includere il l
   emesso dalla UP owner" (LSP12, in mainnet già impostato) si imposta con UP Browser.
 - **Verifica per nome**: `POST /api/profiles/search`, il backend interroga l'indice pubblico dei profili di LUKSO
   (Envio, lo stesso di Cross_Chain). I nomi non sono unici: si sceglie sempre l'indirizzo da un elenco `nome#abcd`, e
-  il bollino si legge on-chain per quell'indirizzo. Ammessi anche `@nome` e `nome#abcd`.
+  il bollino si legge on-chain per quell'indirizzo. Ammessi anche `@nome` e `nome#abcd`. Dal 2026-12-28 anche in
+  "cerca una UP" della pagina admin, con la stessa scelta dall'elenco.
 - **Testi**: condizioni e distribuzione di UP Wallet solo nelle note legali e nella guida, non sotto i pulsanti.
 
 ### 5.2 Testi semplici per tutti (decisione di Simone del 2026-12-27)

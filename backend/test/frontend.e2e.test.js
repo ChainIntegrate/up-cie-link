@@ -430,9 +430,16 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await row.getByText("Transazione inviata.").waitFor({ timeout: 30_000 });
     assert.equal(Number(await badge.exceptionOf(ticket)), 3);
 
-    // revoke and reinstate the holder's UP
-    await page.fill("#adminUp", up);
+    // revoke and reinstate the holder's UP, found by name: the address is chosen from the list
+    await page.fill("#adminUp", "nobody");
     await page.getByRole("button", { name: "Cerca" }).click();
+    await page.getByText("Nessun profilo trovato").waitFor();
+    await page.fill("#adminUp", "alice");
+    await page.getByRole("button", { name: "Cerca" }).click();
+    await page.locator("#nameResults").waitFor();
+    assert.equal(await page.locator("#adminRevoke").count(), 0, "nothing to revoke before the choice");
+    await shot(page, "18-admin-name");
+    await page.locator(`#nameResults [data-up="${up}"]`).click();
     await page.locator("#adminRevoke").click();
     await page.locator("#adminReinstate").waitFor({ timeout: 30_000 });
     assert.equal(Number((await badge.getAttestation(up)).status), 3);
