@@ -18,7 +18,7 @@ attests the domain to UP Wallet).
 | `/dettagli-tecnici` | technical details for the LUKSO community, the only public page with the technical words; not offered inside the ChainIntegrate Account app |
 | `/admin` | contract owner only (not in the menu): login signed by the owner UP, service status, exception requests, revoke/reinstate, badge metadata, emergency stop. Every transaction is prepared by the backend and signed by the owner UP in the wallet; on mainnet `MAINNET` must be typed to confirm |
 
-- `js/app.js` router and pages; `js/admin.js` the admin page; `js/i18n.js` all texts (Italian and English); `js/up.js` wallet requests
+- `js/app.js` router and pages; `js/admin.js` the admin page; `js/profiles.js` the search by address or name; `js/i18n.js` all texts (Italian and English); `js/up.js` wallet requests
   (UP Browser Extension; UP Wallet's extension and ChainIntegrate Account when they announce themselves, EIP-6963;
   the phone apps through `js/wc.js`: WalletConnect, QR code, session kept until "Disconnect"; the admin page offers
   the two browser extensions only, UP Browser and UP Wallet); `js/api.js` backend calls;

@@ -5,6 +5,7 @@
 import { ApiError, api } from "./api.js";
 import { fill, h } from "./dom.js";
 import { errorText, formatDate, t } from "./i18n.js";
+import { findProfile } from "./profiles.js";
 import { WalletError, sendFromUp, signStatement } from "./up.js";
 
 const codeOf = (e) => (e instanceof ApiError || e instanceof WalletError ? e.code : `JS_${e?.name ?? "Error"}`);
@@ -14,6 +15,7 @@ export function viewAdmin(ctx) {
   const { state, walletPanel, notice, errorNotice, explorerTx } = ctx;
   const root = h("div");
   const body = h("div");
+  let badgeRun = 0; // only the last search draws: a slow answer never shows another UP's badge and buttons
   const net = state.config?.network === "luksoMainnet"
     ? notice("err", h("strong", {}, "MAINNET"), " — ", t("adminMainnetBanner"))
     : notice("warn", h("strong", {}, "TESTNET"), " — ", t("adminTestnetBanner"));
@@ -218,23 +220,30 @@ export function viewAdmin(ctx) {
   }
 
   function badgeSearch(box) {
+    const begin = () => {
+      box.replaceChildren(h("p", {}, h("span", { class: "spinner" }), " ", t("loading")));
+      return ++badgeRun;
+    };
     const input = h("input", { type: "text", placeholder: t("verifyPlaceholder"), spellcheck: "false", autocomplete: "off", id: "adminUp", "aria-label": t("verifyPlaceholder") });
     const form = h("form", {}, input, h("div", { class: "actions" }, h("button", { type: "submit", class: "btn secondary" }, t("adminSearch"))));
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      showBadge(input.value.trim(), box);
+      findProfile(input, box, (up) => showBadge(up, box), { notice, errorNotice, begin, current: (mine) => mine === badgeRun });
     });
     return form;
   }
 
   async function showBadge(up, box) {
+    const mine = ++badgeRun;
     const out = h("div");
     let b;
     try {
       b = await api.admin.badge(up);
     } catch (e) {
-      return box.replaceChildren(errorNotice(e));
+      if (mine === badgeRun) box.replaceChildren(errorNotice(e));
+      return;
     }
+    if (mine !== badgeRun) return;
     const reason = h("select", { "aria-label": t("adminReason") }, h("option", { value: "REVOKED" }, "REVOKED"), h("option", { value: "ABUSE" }, "ABUSE"));
     const revoke = h("button", { type: "button", class: "btn danger", id: "adminRevoke" }, t("adminRevoke"));
     revoke.addEventListener("click", async () => {

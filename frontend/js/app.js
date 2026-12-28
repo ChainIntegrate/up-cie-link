@@ -3,6 +3,7 @@
 import { ApiError, api } from "./api.js";
 import { fill, h, shortAddr, storage } from "./dom.js";
 import { errorText, formatDate, getLang, setLang, t } from "./i18n.js";
+import { findProfile } from "./profiles.js";
 import { WalletError, announcedWallet, connectUp, discoverWallets, extensionWallet, inAccountApp, insideAccountApp, onWalletAnnounced, renounce, signStatement } from "./up.js";
 import { viewAdmin } from "./admin.js";
 import { pairUpWallet, qrDataUrl, restoreUpWallet } from "./wc.js";
@@ -50,7 +51,6 @@ function leavePage() {
 }
 
 const main = () => document.getElementById("main");
-const isAddress = (a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a);
 // a JavaScript error (not from the API or the wallet) is shown as JS_<name>
 const codeOf = (e) => (e instanceof ApiError || e instanceof WalletError ? e.code : `JS_${e?.name ?? "Error"}`);
 const notice = (kind, ...children) => h("div", { class: `notice ${kind}`, role: kind === "err" ? "alert" : "status" }, ...children);
@@ -667,31 +667,9 @@ function viewVerify(initial) {
       if (mine === run) out.replaceChildren(errorNotice(e));
     }
   };
-  // By name: names are chosen freely and are not unique, so the person always picks an address from a list, even
-  // when there is one result only.
-  const search = async (name) => {
-    const mine = loading();
-    try {
-      const { profiles } = await api.profiles(name);
-      if (mine !== run) return;
-      if (!profiles.length) return out.replaceChildren(notice("warn", t("nameNone")));
-      out.replaceChildren(h("section", { class: "panel", id: "nameResults" },
-        h("h2", {}, t("nameResultsTitle")),
-        h("p", { class: "small dim" }, t("nameWarning")),
-        profiles.map((p) => h("button", { type: "button", class: "result", "data-up": p.up, onclick: () => { input.value = p.up; check(p.up); } },
-          h("strong", {}, `${p.name}#${p.up.slice(2, 6).toLowerCase()}`), h("code", {}, p.up))),
-      ));
-    } catch (e) {
-      if (mine === run) out.replaceChildren(errorNotice(e));
-    }
-  };
   const form = h("form", { class: "panel", onsubmit: (e) => {
     e.preventDefault();
-    const a = input.value.trim();
-    if (isAddress(a)) return check(a);
-    if (/^0x/i.test(a)) return out.replaceChildren(notice("err", t("invalidAddress")));
-    if (a.replace(/^@/, "").split("#")[0].trim().length < 2) return out.replaceChildren(notice("err", t("nameTooShort")));
-    search(a);
+    findProfile(input, out, check, { notice, errorNotice, begin: loading, current: (mine) => mine === run });
   } }, input, h("div", { class: "actions" }, h("button", { type: "submit", class: "btn" }, t("verifyButton"))));
   if (initial) check(initial);
   return h("div", {}, h("h1", {}, t("verifyTitle")), h("p", { class: "lead" }, t("verifyLead")), form, out);
