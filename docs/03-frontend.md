@@ -105,7 +105,7 @@ pagina Backup di Cross_Chain, fatto dall'owner il 2026-10-26).
 - **W4:** verificato sul codice di UP Wallet (Cross_Chain e `up-wallet-android` 0.9.3): `personal_sign` firmato dalla
   chiave del telefono e controllato via ERC-1271 sulla UP prima di restituirlo; `eth_sendTransaction` eseguito dalla
   UP tramite il Key Manager. Prova reale sul telefono: da fare.
-- **P1:** `/collega` e `/il-mio-bollino`; **la pagina admin resta solo da computer** con l'estensione.
+- **P1:** `/collega` e `/il-mio-bollino`; **la pagina admin resta solo da computer** con un'estensione (§5.1).
 - **P2:** la sessione resta nel browser fino a "Disconnetti". **P4:** la sessione chiede solo la rete del servizio
   (4201 o 42). **P6:** CSP `connect-src` aperta solo a `wss://relay.walletconnect.org`; dal 2026-10-28 anche
   `frame-src https://verify.walletconnect.org https://verify.walletconnect.com` (l'iframe di Verify che attesta il
@@ -140,7 +140,9 @@ controller e invia transazioni dalla UP. Per farlo la pagina deve includere il l
   cioè quando il catalogo di `up-onboarding` comprenderà questo sito. Dentro l'app è l'unico pulsante. Finché il
   catalogo non riconosce l'enunciato (formato proprio, non EIP-4361) la firma viene rifiutata: va aggiunto lì.
 - Sono accettati solo questi due identificativi; il nome mostrato è il nostro, mai quello annunciato. La pagina admin
-  continua a offrire solo l'estensione UP Browser.
+  offre le due estensioni per computer, UP Browser e UP Wallet (richiesta dell'owner del 2026-12-28): niente
+  WalletConnect e niente ChainIntegrate Account. UP Wallet non esegue operazioni della UP su se stessa: "Asset
+  emesso dalla UP owner" (LSP12, in mainnet già impostato) si imposta con UP Browser.
 - **Verifica per nome**: `POST /api/profiles/search`, il backend interroga l'indice pubblico dei profili di LUKSO
   (Envio, lo stesso di Cross_Chain). I nomi non sono unici: si sceglie sempre l'indirizzo da un elenco `nome#abcd`, e
   il bollino si legge on-chain per quell'indirizzo. Ammessi anche `@nome` e `nome#abcd`.
