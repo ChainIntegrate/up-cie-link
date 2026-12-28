@@ -21,7 +21,7 @@ attests the domain to UP Wallet).
 - `js/app.js` router and pages; `js/admin.js` the admin page; `js/i18n.js` all texts (Italian and English); `js/up.js` wallet requests
   (UP Browser Extension; UP Wallet's extension and ChainIntegrate Account when they announce themselves, EIP-6963;
   the phone apps through `js/wc.js`: WalletConnect, QR code, session kept until "Disconnect"; the admin page offers
-  the UP Browser Extension only); `js/api.js` backend calls;
+  the two browser extensions only, UP Browser and UP Wallet); `js/api.js` backend calls;
   `js/theme.js` light/dark theme before the first paint.
 - Elements with class `outside-app` (other wallets, WalletConnect/Reown) are left out inside the ChainIntegrate Account app.
 - The statement in progress is kept in the browser until it expires, so it is found again if the phone closes the app

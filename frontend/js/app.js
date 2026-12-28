@@ -173,10 +173,11 @@ function viewGuide() {
 }
 
 /** Connection panel: one button per wallet. Calls onConnected(up) once the UP is known. */
-// upWallet: false on the admin page (desktop only, decision of 2026-10-26): there only the extension is offered
-function walletPanel(onConnected, { upWallet = true } = {}) {
+// admin: the admin page is for a computer only (decision of 2026-10-26): there the two browser extensions are offered,
+// UP Browser and UP Wallet (2026-12-28), never WalletConnect or ChainIntegrate Account
+function walletPanel(onConnected, { admin = false } = {}) {
   const box = h("div");
-  const usable = () => state.up && (upWallet || state.wallet?.kind === "extension");
+  const usable = () => state.up && (!admin || state.wallet?.kind === "extension" || state.wallet?.which === "upWallet");
   const draw = (err) => {
     if (usable()) {
       const named = state.wallet?.kind !== "extension";
@@ -186,7 +187,7 @@ function walletPanel(onConnected, { upWallet = true } = {}) {
       );
       return;
     }
-    const account = upWallet ? announcedWallet("account") : null;
+    const account = admin ? null : announcedWallet("account");
     const accountButton = (cls) => h("button", { type: "button", class: cls, id: "connectAccount", onclick: () => connect(account) }, t("connectAccount"));
     // inside the ChainIntegrate Account app the other wallets cannot be opened: only its own button
     if (account && inAccountApp()) {
@@ -197,9 +198,9 @@ function walletPanel(onConnected, { upWallet = true } = {}) {
       );
       return;
     }
-    const upw = upWallet ? announcedWallet("upWallet") : null; // the UP Wallet extension, once connected to this site
+    const upw = announcedWallet("upWallet"); // the UP Wallet extension, once connected to this site
     const ext = extensionWallet();
-    const wcOn = upWallet && Boolean(state.config.walletConnectProjectId);
+    const wcOn = !admin && Boolean(state.config.walletConnectProjectId);
     // without the extension UP Wallet is the main choice; on a phone the extension is not offered at all
     const wcFirst = wcOn && !ext && !upw && !account;
     const phone = wcOn && !ext && isPhone();
@@ -208,20 +209,20 @@ function walletPanel(onConnected, { upWallet = true } = {}) {
     fill(box,
       h("p", { class: "dim" }, t("connectText")),
       h("div", { class: "actions" },
-        phone ? null : h("button", { type: "button", class: ext || !upWallet ? "btn" : "btn secondary", onclick: () => connect(ext) }, t("connectExtension")),
+        phone ? null : h("button", { type: "button", class: ext || (admin && !upw) ? "btn" : "btn secondary", onclick: () => connect(ext) }, t("connectExtension")),
         luksoApp
           ? h("button", { type: "button", class: phone ? "btn" : "btn secondary", id: "connectLuksoApp", onclick: () => pair("lukso") }, t("connectLuksoApp"))
           : null,
         upw ? h("button", { type: "button", class: ext ? "btn secondary" : "btn", id: "connectUpWalletHere", onclick: () => connect(upw) }, t("connectUpWallet")) : null,
         account ? accountButton(ext || upw ? "btn secondary" : "btn") : null,
-        upWallet
+        !admin
           ? h("button", { type: "button", class: wcFirst && !luksoApp ? "btn" : "btn secondary", id: "connectUpWallet", disabled: !wcOn, title: wcOn ? null : t("androidSoon"), onclick: () => pair("upwallet") }, t(upw ? "connectUpWalletPhone" : "connectUpWallet"))
           : null,
       ),
-      ext || upw || account || phone ? null : notice("warn", h("span", { html: t("noExtension") })),
+      ext || upw || account || phone || admin ? null : notice("warn", h("span", { html: t("noExtension") })),
       luksoApp ? h("p", { class: "small dim", html: t("luksoAppHint") }) : null,
-      h("p", { class: "small dim" }, !upWallet ? t("adminDesktopOnly") : !wcOn ? t("androidSoon") : phone ? t("upWalletHintPhone") : upw ? t("upWalletHintHere") : t("upWalletHint")),
-      upWallet ? h("p", { class: "small dim", html: t("walletHelp") }) : null,
+      h("p", { class: "small dim" }, admin ? t(upw ? "adminDesktopOnly" : "adminUpWalletHint") : !wcOn ? t("androidSoon") : phone ? t("upWalletHintPhone") : upw ? t("upWalletHintHere") : t("upWalletHint")),
+      admin ? null : h("p", { class: "small dim", html: t("walletHelp") }),
       err ? errorNotice(err) : null,
     );
   };

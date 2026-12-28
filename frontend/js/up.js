@@ -59,6 +59,7 @@ export function announcedWallet(which) {
   if (!p) return null;
   return {
     kind: "announced",
+    which,
     peerName: ANNOUNCED_NAMES[which],
     request: (args) => p.request(args),
     onAccountsChanged: (cb) => p.on?.("accountsChanged", cb),

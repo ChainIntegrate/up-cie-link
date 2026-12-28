@@ -533,11 +533,37 @@ describe("frontend end-to-end in Chromium", { skip: (!contractsAvailable && "con
     await page.locator("#wcDisconnect").click();
     await page.locator("#connectAccount").click();
     await page.getByText("(con ChainIntegrate Account)").waitFor();
-    // the admin page keeps offering the UP Browser extension only
+    // the admin page: ChainIntegrate Account, connected elsewhere, does not count there; only the two extensions
     await page.getByRole("link", { name: "UP CIE Link" }).click();
     await page.evaluate(() => { history.pushState(null, "", "/admin"); dispatchEvent(new PopStateEvent("popstate")); });
     await page.getByText("La pagina admin si usa solo dal computer").waitFor();
-    assert.equal(await page.locator("#connectUpWalletHere, #connectAccount, #connectUpWallet").count(), 0);
+    assert.equal(await page.locator("#connectAccount, #connectUpWallet").count(), 0);
+    assert.equal(await page.locator("#connectUpWalletHere").count(), 1);
+    assert.deepEqual(problems, []);
+  });
+
+  it("admin with the UP Wallet extension: login and a transaction", async () => {
+    const owner = { up: () => ownerProfile.up, profile: () => ownerProfile, controller: () => ownerController };
+    const { page, problems } = await newPage(owner, { extension: false });
+    page.on("dialog", (d) => d.accept());
+    const badge = new Contract(badgeAddress, artifact("badge").abi, node.provider);
+    await page.goto(site + "/admin");
+    await page.getByText("Per usare UP Wallet apri l'estensione su questa pagina").waitFor();
+    assert.equal(await page.locator("#connectUpWalletHere").count(), 0);
+    await shot(page, "16-admin-none");
+    await page.evaluate(() => window.__announce("it.chainintegrate.upwallet"));
+    await page.locator("#connectUpWalletHere").waitFor();
+    await shot(page, "17-admin-upwallet");
+    await page.locator("#connectUpWalletHere").click();
+    await page.getByRole("button", { name: "Accedi come owner" }).click();
+    await page.getByText("Stato del servizio").waitFor();
+    await page.getByText("(con UP Wallet)").waitFor();
+    await page.locator("#adminStop").click();
+    await page.locator("#adminStopped").waitFor({ timeout: 30_000 });
+    assert.equal(await badge.attester(), "0x0000000000000000000000000000000000000000");
+    await page.locator("#adminRestore").click();
+    await page.locator("#adminStop").waitFor({ timeout: 30_000 });
+    assert.deepEqual([...new Set(await page.evaluate(() => window.__asked))], ["it.chainintegrate.upwallet"]);
     assert.deepEqual(problems, []);
   });
 
